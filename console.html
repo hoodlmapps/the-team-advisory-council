@@ -373,7 +373,7 @@
       <span>Judge <select id="judge" aria-label="Judge"></select></span>
       <label><input type="checkbox" id="rebuttal"> Rebuttals</label>
       <label title="Send the last two conclusions in this project as background"><input type="checkbox" id="memory"> Project memory</label>
-      <label id="openDebateBox" style="display:none" title="ChatGPT and Grok can read files on this PC, so normally they never see other AIs' text. Tick this to let them debate anyway."><input type="checkbox" id="openDebate"> Let ChatGPT and Grok debate</label>
+      <label id="openDebateBox" style="display:none" title="ChatGPT and Grok can read files on this computer, so normally they never see other AIs' text. Tick this to let them debate anyway."><input type="checkbox" id="openDebate"> Let ChatGPT and Grok debate</label>
     </div>
   </footer>
 </div>
@@ -771,7 +771,10 @@ document.addEventListener("drop", e => { if (!footer.contains(e.target)) { e.pre
 (function voice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = $("mic");
-  if (!SR) { mic.onclick = () => alert("This browser doesn't support dictation. Press Windows+H to use Windows voice typing."); return; }
+  const isMac = /Mac/.test(navigator.platform || navigator.userAgent);
+  const sysTip = isMac ? "Use your Mac's Dictation shortcut (see System Settings > Keyboard > Dictation)." : "Press Windows+H to use Windows voice typing.";
+  mic.title = "Dictate (Edge/Chrome). " + (isMac ? "Or use your Mac's Dictation shortcut." : "Or press Windows+H anywhere.");
+  if (!SR) { mic.onclick = () => alert("This browser doesn't support dictation. " + sysTip); return; }
   let rec = null;
   mic.onclick = () => {
     if (rec) { rec.stop(); return; }
@@ -799,7 +802,7 @@ function renderFiles() {
   });
   if (attachments.some(f => !f.error)) {
     const s = document.createElement("label"); s.className = "share";
-    s.title = "Only for files you trust. ChatGPT and Grok can read files on this PC, so a file with hidden instructions could try to misuse that.";
+    s.title = "Only for files you trust. ChatGPT and Grok can read files on this computer, so a file with hidden instructions could try to misuse that.";
     s.innerHTML = `<input type="checkbox" id="shareAll" ${SHARE_ALL ? "checked" : ""}> Also send these to ChatGPT and Grok <small>(only files you trust)</small>`;
     s.querySelector("input").onchange = e => { SHARE_ALL = e.target.checked; queueEstimate(); };
     $("files").appendChild(s);
