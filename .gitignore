@@ -1,0 +1,32 @@
+# ---- Your own data: never publish ----
+Knowledge/
+Projects/
+Ledger/
+Workspace/
+Backups/
+team_config.json
+team_config.json.tmp
+
+# Phone access and safety-test state
+.phone_pin.json
+.phone_sessions.json
+.phone_lockout.json
+.safety_tests.json
+.judge_rotation
+
+# Keys and secrets, in case one ends up in this folder
+.env
+.env.*
+*.key
+*.pem
+
+# Temporary files, logs and Windows clutter
+*.tmp
+*.bak
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+Thumbs.db
+Desktop.ini
