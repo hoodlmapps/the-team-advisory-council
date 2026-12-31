@@ -1,0 +1,7 @@
+* text=auto
+# Batch files must keep Windows (CRLF) line endings exactly as saved.
+*.bat -text
+# Bundled files are stored byte-for-byte so their published checksums stay valid.
+*.js -text
+*.whl binary
+*.png binary
