@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<!-- THE TEAM. Copyright (c) 2026 Bryan C. Hood. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Team</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#14181e">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<script src="/marked.min.js"></script>
+<script src="/purify.min.js"></script>
+<style>
+  :root {
+    --bg:#0e1116; --panel:#141820; --panel2:#1b212a; --top:#11151b; --line:#252c36; --line2:#343d4a;
+    --text:#e9ecf0; --soft:#c4cbd5; --dim:#a3acb8; --code:#0b0e11;
+    --accent:#d4ae64; --accent2:#ecc97f; --accentbg:#2a2417; --accentline:#4a3d22;
+    --blue:#4f7cf0; --ok:#6fbf8c; --warn:#e0a458; --bad:#f08a8a;
+    --c-ChatGPT:#6fae95; --c-Claude:#d1916a; --c-Gemini:#7f9fd6; --c-Grok:#b3a6d9; --c-Researcher:#62b3c0; --c-Perplexity:#62b3c0;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  button { font:inherit; color:inherit; }
+  .shell { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+
+  /* top bar */
+  .top { display:flex; align-items:center; gap:14px; padding:0 24px; height:60px; flex:none; background:var(--top); border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand b { font-weight:800; letter-spacing:.18em; font-size:15.5px; color:var(--accent); white-space:nowrap; }
+  .top .vr { width:1px; height:24px; background:var(--line); }
+  .tbtn { display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid transparent; border-radius:10px;
+    padding:0 10px; height:40px; cursor:pointer; color:var(--soft); white-space:nowrap; }
+  .tbtn:hover { color:var(--text); background:var(--panel2); }
+  .tbtn.proj { color:var(--text); font-weight:600; max-width:34vw; overflow:hidden; text-overflow:ellipsis; display:inline-block; line-height:40px; }
+  .grow { flex:1; }
+  .spend { background:none; border:1px solid transparent; border-radius:10px; padding:0 10px; height:40px; font-size:14px; color:var(--soft); white-space:nowrap; }
+  .spend.hot { color:var(--warn); }
+  .gear { background:none; border:1px solid transparent; color:var(--soft); width:42px; height:42px; border-radius:10px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .gear:hover { color:var(--text); background:var(--panel2); }
+
+  /* projects drawer */
+  .scrim { position:fixed; inset:0; background:#0009; z-index:30; display:none; }
+  .scrim.open { display:block; }
+  aside { position:fixed; top:0; bottom:0; left:0; width:min(330px, 86vw); z-index:31; background:var(--top); border-right:1px solid var(--line);
+    transform:translateX(-102%); transition:transform .2s; display:flex; flex-direction:column; padding:14px 12px; overflow:auto; box-shadow:0 0 50px #000; }
+  aside.open { transform:none; }
+  @media (prefers-reduced-motion: reduce) { aside { transition:none; } }
+  .dhead { display:flex; justify-content:space-between; align-items:center; padding:2px 6px 8px; }
+  .dhead b { font-size:16px; }
+  .hist-title { padding:14px 10px 6px; font-size:11.5px; color:var(--dim); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .projects, .hist { display:flex; flex-direction:column; gap:2px; }
+  .projects button, .hist button { display:block; width:100%; text-align:left; background:none; border:1px solid transparent;
+    padding:9px 12px; border-radius:10px; cursor:pointer; font-size:14px; line-height:1.35; }
+  .projects button:hover, .hist button:hover { background:var(--panel2); }
+  .projects button.on { background:var(--accentbg); border-color:var(--accentline); color:var(--accent2); font-weight:600; }
+  .hist small { color:var(--dim); display:block; font-size:12px; margin-top:2px; }
+  .projtools { padding:8px 4px 0; display:flex; gap:6px; flex-wrap:wrap; }
+  .kb { padding:8px 10px 0; font-size:12px; color:var(--dim); }
+  .guide { display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; margin:14px 4px 0; padding:10px 12px;
+    border:1px solid var(--accentline); background:var(--accentbg); border-radius:10px; color:var(--accent2); text-decoration:none; font-weight:600; font-size:14px; }
+  .guide small { grid-column:2; color:var(--dim); font-weight:400; font-size:12px; }
+  .guide:hover { border-color:var(--accent); }
+  .credit { margin:auto 10px 4px; padding-top:18px; font-size:12px; color:var(--dim); }
+
+  /* room */
+  .room { flex:1; min-height:0; display:flex; flex-direction:column; gap:16px; padding:18px 24px 0; max-width:1500px; width:100%; margin:0 auto; }
+  .roomhead { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .roomhead h1 { margin:0; font-size:26px; font-weight:600; letter-spacing:-.01em; }
+  .pill { border:1px solid var(--line2); border-radius:999px; padding:2px 10px; font-size:12.5px; color:var(--soft); }
+  .btn { background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:10px; padding:8px 14px; cursor:pointer; font-size:14px;
+    display:inline-flex; align-items:center; gap:7px; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.ghost { background:none; border-color:transparent; color:var(--soft); }
+  .btn.ghost:hover { color:var(--text); background:var(--panel2); }
+  .btn.primary { background:var(--accent); color:#1a1408; border-color:var(--accent); font-weight:700; }
+  .btn.primary:hover { background:var(--accent2); }
+
+  /* advisor seats */
+  .seats { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; flex:none; }
+  .seat { position:relative; overflow:hidden; text-align:left; cursor:pointer; border-radius:14px; height:142px; padding:14px 16px;
+    border:1px solid var(--line); background:linear-gradient(180deg, var(--panel2), var(--panel)); display:flex; flex-direction:column; justify-content:space-between; }
+  .seat:hover { border-color:var(--line2); }
+  .seat.pick { border-color:var(--sc); box-shadow:0 0 0 1px var(--sc) inset; }
+  .seat.off { opacity:.55; cursor:not-allowed; }
+  .seat .nm2 { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:600; position:relative; z-index:1; }
+  .glyph { width:30px; height:30px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center;
+    font-size:11.5px; font-weight:800; letter-spacing:.02em; color:#0e1116; background:var(--sc); }
+  .seat .wave { position:absolute; left:0; right:0; top:46px; height:64px; width:100%; opacity:.9; }
+  .seat .st { position:relative; z-index:1; display:flex; align-items:center; gap:7px; font-size:13px; color:var(--soft); }
+  .seat .st i { width:7px; height:7px; border-radius:50%; background:var(--sc); display:inline-block; }
+  .seat.fail .st { color:var(--bad); } .seat.fail .st i { background:var(--bad); }
+  .seat.wait .st i { animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  @media (prefers-reduced-motion: reduce) { .seat.wait .st i { animation:none; } }
+
+  /* panes */
+  .tabs { display:none; }
+  .panes { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(330px, 1fr); gap:18px; }
+  .pane { min-height:0; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .phead { display:flex; align-items:center; gap:10px; padding:0 14px 0 22px; height:56px; border-bottom:1px solid var(--line); flex:none; }
+  .phead b { font-size:16.5px; font-weight:600; }
+  .phead .count { font-size:12.5px; color:var(--dim); }
+  .ibtn { background:none; border:1px solid transparent; color:var(--dim); width:38px; height:38px; border-radius:9px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; }
+  .ibtn:hover { color:var(--text); background:var(--panel2); }
+  .ibtn.done { color:var(--ok); }
+  #feed, #brief { flex:1; overflow:auto; min-height:0; padding:6px 24px 18px; }
+  #feed > *, #brief > * { zoom:var(--scale, 1); }
+  .empty h3 { margin:18px 0 6px; font-size:16px; }
+  .empty p { color:var(--soft); margin:0; }
+
+  /* discussion entries */
+  .turn { padding:18px 0; border-bottom:1px solid var(--line); }
+  .turn:last-child { border-bottom:0; }
+  .entry { display:flex; gap:12px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line); }
+  .entry:first-child { border-top:0; padding-top:0; }
+  .av { width:36px; height:36px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:800; background:#26324a; color:#cfd8ea; }
+  .entry .av.adv { background:var(--panel2); color:var(--sc); border:1px solid var(--line2); }
+  .eb { flex:1; min-width:0; }
+  .who { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .who b { font-weight:600; }
+  .who small { color:var(--dim); font-size:12.5px; }
+  .qtext { font-size:17px; margin-top:4px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .note { color:var(--warn); font-size:13.5px; margin-top:8px; }
+  .note.dim { color:var(--dim); }
+  .preview { margin-top:4px; color:var(--text); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .entry.open .preview { display:none; }
+  .entry .full { display:none; }
+  .entry.open .full { display:block; }
+  .link { background:none; border:0; padding:0; color:#8fb0ff; cursor:pointer; font-size:14px; font-weight:600; }
+  .link:hover { text-decoration:underline; }
+  .err { color:var(--bad); }
+  .status { color:var(--accent2); font-size:13.5px; margin-top:10px; }
+  .spinner { display:inline-block; width:10px; height:10px; border:2px solid var(--accent); border-right-color:transparent; border-radius:50%;
+    animation:spin .8s linear infinite; margin-right:7px; vertical-align:-1px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation:none; border-right-color:var(--accent); } }
+  .confirm, .editor { background:#201b12; border:1px solid var(--warn); border-radius:14px; padding:14px 18px; margin:14px 0; }
+  .editor { background:var(--panel2); border-color:var(--accentline); }
+  .editor textarea { min-height:220px; font-family:Consolas, monospace; font-size:13px; margin-top:8px; }
+  .confirm table { font-size:13px; color:var(--dim); margin:6px 0 10px; }
+  .confirm td { padding:1px 14px 1px 0; }
+  .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+
+  /* council brief */
+  .bwait { color:var(--soft); margin-top:18px; }
+  .bsec { font-size:12px; letter-spacing:.14em; font-weight:700; color:#8fb0ff; text-transform:uppercase; margin:20px 0 6px; }
+  #brief .md .sec { font-size:12px !important; letter-spacing:.14em; text-transform:uppercase; color:#8fb0ff !important; font-weight:700; margin:22px 0 6px; padding:0; border:0; }
+  #brief .md .sec.first { margin-top:16px; }
+  #brief .md .lead { font-size:17.5px; line-height:1.5; font-weight:500; color:var(--text); }
+  #brief .keyline { font-size:12.5px; color:var(--dim); margin:12px 0 4px; }
+  #brief .checks { list-style:none; padding-left:0; }
+  #brief .checks li { display:flex; gap:10px; align-items:flex-start; padding:5px 0; }
+  #brief .checks input { accent-color:var(--accent); width:18px; height:18px; margin-top:3px; flex:none; }
+  .bmeta { color:var(--dim); font-size:13px; margin-top:18px; padding-top:12px; border-top:1px solid var(--line); }
+  .nm { font-weight:600; }
+
+  /* rendered markdown */
+  .md { min-width:0; overflow-wrap:anywhere; line-height:var(--lh, 1.6); }
+  .md h1 { font-size:20px; margin:20px 0 8px; font-weight:600; }
+  .md h2 { font-size:17.5px; margin:20px 0 8px; font-weight:600; padding-bottom:5px; border-bottom:1px solid var(--line); }
+  .md h3 { font-size:15.5px; margin:16px 0 4px; font-weight:600; color:var(--accent2); }
+  .md h4,.md h5,.md h6 { font-size:14.5px; margin:14px 0 4px; font-weight:600; color:var(--dim); }
+  .md > :first-child { margin-top:8px; }
+  .md p { margin:8px 0; } .md ul,.md ol { padding-left:22px; } .md li { margin:4px 0; }
+  .md strong { color:#f5f7f9; }
+  .md blockquote { margin:10px 0; padding:6px 14px; border-left:3px solid var(--line2); background:var(--panel2); border-radius:0 8px 8px 0; }
+  .md pre { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:10px 14px; overflow:auto; font-size:13px; line-height:1.5; }
+  .md code { font-family:Consolas, "Cascadia Mono", monospace; font-size:.9em; background:var(--code); padding:1px 5px; border-radius:4px; }
+  .md pre code { background:none; padding:0; }
+  .md hr { border:0; border-top:1px solid var(--line); margin:16px 0; }
+  .md table { border-collapse:collapse; margin:10px 0; font-size:14px; display:block; overflow-x:auto; }
+  .md td,.md th { border:1px solid var(--line); padding:6px 10px; vertical-align:top; }
+  .md th { background:var(--panel2); text-align:left; font-weight:600; }
+  .md a { color:var(--accent2); }
+  .copyrow { display:flex; justify-content:flex-end; margin-top:6px; }
+  .copy { display:inline-flex; align-items:center; gap:6px; background:none; border:1px solid transparent; color:var(--dim);
+    border-radius:8px; padding:5px 9px; cursor:pointer; font-size:12.5px; min-height:32px; }
+  .copy:hover { color:var(--text); border-color:var(--line2); background:var(--panel2); }
+  .copy.done { color:var(--ok); }
+
+  /* composer */
+  footer { flex:none; padding:14px 24px 14px; max-width:1500px; width:100%; margin:0 auto; }
+  footer.drag .bar { outline:2px dashed var(--accent); outline-offset:3px; }
+  .bar { display:flex; align-items:flex-end; gap:10px; background:var(--panel); border:1px solid var(--line2); border-radius:16px; padding:10px; }
+  .bar:focus-within { border-color:#3e4a5c; }
+  #target { height:44px; min-width:132px; background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:10px; padding:0 10px; font:inherit; }
+  #target.direct { border-color:var(--sc); color:var(--sc); }
+  textarea { width:100%; min-height:44px; max-height:34vh; resize:none; background:transparent; color:var(--text); border:0; padding:10px 8px;
+    font:inherit; font-size:16px; outline:none; field-sizing:content; }
+  .editor textarea { background:var(--bg); border:1px solid var(--line2); border-radius:10px; resize:vertical; padding:10px; }
+  .send { background:var(--blue); color:#fff; border:0; border-radius:11px; height:44px; padding:0 18px; font-weight:700; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; flex:none; }
+  .send:hover { background:#6a91f5; }
+  .mic.on { color:var(--bad); }
+  .under { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:8px 8px 0; font-size:13.5px; color:var(--soft); }
+  .under select { background:none; border:0; color:var(--soft); font:inherit; cursor:pointer; padding:4px 0; }
+  .under select:hover { color:var(--text); }
+  .under select option { background:var(--panel2); color:var(--text); }
+  .ctx { color:var(--accent2); display:none; }
+  .ctx button, .files button { background:none; border:0; color:var(--dim); cursor:pointer; }
+  .files { color:var(--dim); display:flex; flex-direction:column; gap:4px; }
+  .files:not(:empty) { margin-bottom:8px; }
+  .file { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:6px 6px 6px 12px; font-size:13.5px; color:var(--soft); }
+  .file small { color:var(--dim); font-size:12.5px; }
+  .share { display:flex; align-items:center; gap:8px; padding:4px 4px 0; font-size:13.5px; color:var(--soft); cursor:pointer; min-height:36px; }
+  .share input { accent-color:var(--accent); width:18px; height:18px; }
+  .share small { color:var(--dim); }
+  .file.bad { border-color:#5a2e2e; } .file.bad small { color:var(--bad); }
+  .file button { min-width:36px; min-height:36px; border-radius:8px; }
+  #est { margin-left:auto; color:var(--dim); }
+  .optpanel { display:none; flex-wrap:wrap; gap:12px 18px; align-items:center; padding:10px 8px 2px; font-size:13.5px; color:var(--soft); }
+  .optpanel.open { display:flex; }
+  .chips { display:inline-flex; gap:6px; flex-wrap:wrap; }
+  .chips label { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 11px; cursor:pointer; font-size:13px; font-weight:600;
+    background:var(--panel2); color:var(--dim); border:1px solid var(--line); }
+  .chips label:has(input:checked) { color:var(--text); border-color:var(--line2); }
+  .chips input, .optpanel input { accent-color:var(--accent); margin:0; }
+  .chips label.off { opacity:.45; cursor:not-allowed; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; }
+  .optpanel select { background:var(--panel2); color:var(--text); border:1px solid var(--line2); border-radius:8px; padding:4px 8px; font:inherit; }
+  .optpanel label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+
+  /* reading settings (per device) */
+  footer .bar, footer .under { zoom:var(--cscale, 1); }
+  body.bright { --dim:#c3cad4; --soft:#dde2e8; }
+  dialog.settings { background:var(--panel); color:var(--text); border:1px solid var(--line2); border-radius:16px; padding:0;
+    width:min(420px, calc(100vw - 24px)); box-shadow:0 20px 60px #000a; }
+  dialog.settings::backdrop { background:#0008; }
+  .settings .sh { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .settings .sh b { font-size:16px; }
+  .settings .sb { padding:16px 18px 18px; display:flex; flex-direction:column; gap:18px; }
+  .settings fieldset { border:0; margin:0; padding:0; }
+  .settings legend { font-size:12px; letter-spacing:.12em; font-weight:700; color:var(--dim); text-transform:uppercase; margin-bottom:8px; }
+  .settings .opts4 { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
+  .settings .opts3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+  .settings .opts4 label, .settings .opts3 label { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    min-height:52px; border:1px solid var(--line2); border-radius:10px; cursor:pointer; background:var(--panel2); }
+  .settings .opts4 label:has(input:checked), .settings .opts3 label:has(input:checked) { border-color:var(--accent); background:var(--accentbg); color:var(--accent2); }
+  .settings .opts4 input, .settings .opts3 input { position:absolute; opacity:0; pointer-events:none; }
+  .settings .sw { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; cursor:pointer; }
+  .settings .sw input { width:20px; height:20px; accent-color:var(--accent); }
+  .settings .preview { display:block; -webkit-line-clamp:unset; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--soft); }
+  .settings .note { font-size:12.5px; color:var(--dim); }
+
+  @media (max-width: 1100px) {
+    .seat { height:118px; } .seat .wave { top:40px; height:50px; }
+    .seat .nm2 { font-size:16px; }
+  }
+  @media (max-width: 820px) {
+    .top { padding:0 6px 0 8px; gap:4px; height:54px; }
+    .brand svg { width:26px; height:26px; } .brand b { font-size:13px; letter-spacing:.14em; }
+    .top .vr, .tbtn .lbl, .tbtn.proj { display:none; }
+    .spend { padding:0 6px; font-size:13px; }
+    .room { padding:10px 10px 0; gap:10px; }
+    .roomhead h1 { font-size:20px; } .roomhead .pill, .roomhead .hide-s { display:none; }
+    .seats { gap:6px; }
+    .seat { height:66px; padding:6px 2px; align-items:center; justify-content:center; border-radius:11px; }
+    .seat .nm2 { flex-direction:column; gap:4px; font-size:12px; }
+    .glyph { width:26px; height:26px; font-size:10px; }
+    .seat .wave { display:none; }
+    .seat .st { position:absolute; top:6px; right:6px; } .seat .st i { width:8px; height:8px; }
+    .seat .stt { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .tabs { display:flex; gap:6px; flex:none; }
+    .tabs button { background:none; border:1px solid transparent; border-radius:10px; padding:8px 12px; color:var(--soft); cursor:pointer; font-size:15px; }
+    .tabs button.on { background:var(--panel2); border-color:var(--line2); color:var(--text); font-weight:600; }
+    .panes { grid-template-columns:1fr; }
+    .panes:not(.show-brief) .pane.bp, .panes.show-brief .pane.dp { display:none; }
+    .phead { padding:0 8px 0 14px; height:48px; }
+    #feed, #brief { padding:4px 14px 14px; }
+    .qtext { font-size:16px; }
+    footer { padding:8px 10px 10px; }
+    .bar { flex-wrap:wrap; padding:8px; gap:8px; }
+    .bar textarea { order:-1; flex-basis:100%; min-height:44px; }
+    #target { min-width:0; }
+    .bar .spacer { flex:1; }
+    .send .lbl { display:none; }
+    .send { padding:0 16px; }
+    #est { width:100%; margin-left:0; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <button class="tbtn" onclick="toggleDrawer(true)" aria-label="Projects and briefs">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">Projects</span></button>
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#d4ae64" stroke-width="2"/><circle cx="17" cy="7.5" r="2.6" fill="#6fae95"/><circle cx="26" cy="14" r="2.6" fill="#d1916a"/><circle cx="22.6" cy="24.7" r="2.6" fill="#7f9fd6"/><circle cx="11.4" cy="24.7" r="2.6" fill="#b3a6d9"/><circle cx="8" cy="14" r="2.6" fill="#62b3c0"/><path d="M17 13.2L20.8 17 17 20.8 13.2 17Z" fill="none" stroke="#d4ae64" stroke-width="1.8" stroke-linejoin="round"/></svg><b>THE TEAM</b></div>
+    <div class="vr"></div>
+    <button class="tbtn proj" id="mproj" onclick="editProject()" title="Edit this project's instructions"></button>
+    <div class="grow"></div>
+    <button class="spend" id="spendBox" title="Spending this month">…</button>
+    <button class="gear" onclick="openSettings()" aria-label="Settings" title="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </header>
+
+  <div class="scrim" id="scrim" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" aria-label="Projects and briefs">
+    <div class="dhead"><b>Projects</b><button class="ibtn" onclick="toggleDrawer(false)" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="projects" id="projects"></div>
+    <div class="projtools"><button class="btn" onclick="newProject()">+ New project</button>
+      <button class="btn" onclick="toggleDrawer(false);editProject()">Project instructions</button></div>
+    <div class="kb" id="kb"></div>
+    <a class="guide" href="/about">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      How THE TEAM works<small>What it is, how it works, how it was built</small></a>
+    <div class="hist-title">Briefs in this project</div>
+    <div class="hist" id="hist"></div>
+    <div class="credit">THE TEAM was created by Bryan C. Hood.</div>
+  </aside>
+
+  <main class="room">
+    <div class="roomhead">
+      <h1>Advisory Council</h1><span class="pill">Private room</span>
+      <span class="grow"></span>
+      <button class="btn ghost hide-s" onclick="toggleDrawer(true)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8M3 3v5h5M12 7v5l4 2"/></svg>History</button>
+      <button class="btn" onclick="newMeeting()">+ New meeting</button>
+    </div>
+
+    <div class="seats" id="seats" role="group" aria-label="Advisors"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="on" id="tabD" onclick="showPane('d')">Discussion</button>
+      <button id="tabB" onclick="showPane('b')">Council brief</button>
+    </div>
+
+    <div class="panes" id="panes">
+      <section class="pane dp">
+        <div class="phead"><b>Discussion</b><span class="count" id="qcount"></span><span class="grow"></span>
+          <button class="ibtn" id="copyAllBtn" onclick="copyDiscussion(this)" title="Copy the whole discussion" aria-label="Copy the whole discussion"></button></div>
+        <div id="feed"></div>
+      </section>
+      <section class="pane bp">
+        <div class="phead"><b>Council brief</b><span class="grow"></span>
+          <button class="ibtn" onclick="printFocused()" title="Print or save as PDF" aria-label="Print or save as PDF">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z"/></svg></button>
+          <button class="ibtn" id="copyBriefBtn" onclick="copyFocused(this)" title="Copy the whole brief, with every answer" aria-label="Copy the whole brief"></button></div>
+        <div id="brief"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="files" id="files"></div>
+    <div class="bar">
+      <select id="target" aria-label="Who to ask"></select>
+      <label for="q" style="position:absolute;left:-9999px">Ask the council</label>
+      <textarea id="q" rows="1" placeholder="Ask the council…"></textarea>
+      <span class="spacer"></span>
+      <button class="ibtn" onclick="document.getElementById('fileIn').click()" title="Attach files: PDF, Word, Excel, PowerPoint, photos, text" aria-label="Attach files">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 7"/></svg></button>
+      <button class="ibtn mic" id="mic" title="Dictate (Edge/Chrome). Or press Windows+H anywhere." aria-label="Dictate">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <input type="file" id="fileIn" multiple style="display:none" >
+      <button class="send" onclick="send()" aria-label="Send">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="lbl">Send</span></button>
+    </div>
+    <div class="under">
+      <select id="mode" aria-label="Mode"></select>
+      <button class="link" style="color:var(--soft);font-weight:400" id="optToggle" onclick="$('opts').classList.toggle('open')" aria-expanded="false"></button>
+      <span class="ctx" id="ctx">Using conclusion of: <span id="ctxName"></span> <button onclick="clearContext()" aria-label="Stop using it">✕</button></span>
+      <button class="link" id="useConc" style="display:none;color:var(--accent2)" onclick="useConclusion()">Use conclusion</button>
+      <span id="est"></span>
+    </div>
+    <div class="optpanel" id="opts">
+      <span class="chips" id="chips"></span>
+      <span>Judge <select id="judge" aria-label="Judge"></select></span>
+      <label><input type="checkbox" id="rebuttal"> Rebuttals</label>
+      <label title="Send the last two conclusions in this project as background"><input type="checkbox" id="memory"> Project memory</label>
+      <label id="openDebateBox" style="display:none" title="ChatGPT and Grok can read files on this PC, so normally they never see other AIs' text. Tick this to let them debate anyway."><input type="checkbox" id="openDebate"> Let ChatGPT and Grok debate</label>
+    </div>
+  </footer>
+</div>
+
+<dialog class="settings" id="settings" aria-labelledby="setTitle">
+  <div class="sh"><b id="setTitle">Settings</b><button class="btn" onclick="settings.close()">Done</button></div>
+  <div class="sb">
+    <fieldset><legend>Text size</legend>
+      <div class="opts4" id="sizeOpts">
+        <label><input type="radio" name="size" value="1"><span style="font-size:14px">A</span><small>Normal</small></label>
+        <label><input type="radio" name="size" value="1.12"><span style="font-size:17px">A</span><small>Large</small></label>
+        <label><input type="radio" name="size" value="1.25"><span style="font-size:20px">A</span><small>Larger</small></label>
+        <label><input type="radio" name="size" value="1.4"><span style="font-size:23px">A</span><small>Largest</small></label>
+      </div></fieldset>
+    <fieldset><legend>Line spacing</legend>
+      <div class="opts3">
+        <label><input type="radio" name="lh" value="1.5"><span>Tight</span></label>
+        <label><input type="radio" name="lh" value="1.6"><span>Normal</span></label>
+        <label><input type="radio" name="lh" value="1.8"><span>Roomy</span></label>
+      </div></fieldset>
+    <label class="sw"><span>Brighter gray text<br><small class="note">Makes labels and secondary text easier to read</small></span><input type="checkbox" id="brightOpt"></label>
+    <div class="preview md" id="setPreview"><b>Preview.</b> Run both closed tests at once, starting now, with about 18 real Android users per app.</div>
+    <div class="note">Saved on this device only, so your phone and PC can each have their own settings.</div>
+  </div>
+</dialog>
+
+<script>
+const TOKEN = "__TOKEN__";
+let CFG = null, context = null, attachments = [], estTimer = null, PROJECT = localStorageGet("project") || "General";
+function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+const $ = id => document.getElementById(id);
+const money = x => x >= 0.01 || x === 0 ? "$" + x.toFixed(2) : "$" + x.toFixed(4);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const userName = () => (CFG && CFG.user && CFG.user.name) || "You";
+const userInitials = () => (CFG && CFG.user && CFG.user.initials) || "ME";
+const KNOWN = ["ChatGPT", "Claude", "Gemini", "Grok", "Researcher", "Perplexity"];
+const baseName = name => String(name || "").split(" · ")[0];       // "Claude · round 3" -> "Claude"
+const colorOf = name => KNOWN.includes(baseName(name)) ? `var(--c-${baseName(name)})` : "var(--line2)";
+const initials = name => ({ ChatGPT: "GP", Claude: "CL", Gemini: "GE", Grok: "GK", Researcher: "RS", Perplexity: "PX" }[baseName(name)] || baseName(name).slice(0, 2).toUpperCase());
+const MODE_NAMES = { quick: "Quick", standard: "Standard", warroom: "War Room", debate: "Debate" };
+
+// Copy button (two squares). Copies the text as written, plus a formatted version for email or Word.
+const COPY_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>';
+function copyRow(text, htmlEl) {
+  const row = document.createElement("div"); row.className = "copyrow";
+  const b = document.createElement("button"); b.type = "button"; b.className = "copy";
+  b.innerHTML = COPY_ICON + "<span>Copy</span>"; b.setAttribute("aria-label", "Copy text");
+  b.onclick = async e => {
+    e.preventDefault(); e.stopPropagation();
+    const plain = text || "";
+    let ok = false;
+    try {
+      if (htmlEl && window.ClipboardItem && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/plain": new Blob([plain], { type: "text/plain" }),
+          "text/html": new Blob([(() => { const c = htmlEl.cloneNode(true);
+            c.querySelectorAll(".copyrow, input").forEach(x => x.remove()); return c.innerHTML; })()], { type: "text/html" }) })]);
+      } else await navigator.clipboard.writeText(plain);
+      ok = true;
+    } catch (err) {
+      const t = document.createElement("textarea"); t.value = plain; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
+    }
+    b.querySelector("span").textContent = ok ? "Copied" : "Couldn't copy";
+    b.classList.toggle("done", ok);
+    setTimeout(() => { b.querySelector("span").textContent = b.dataset.label || "Copy"; b.classList.remove("done"); }, 1800);
+  };
+  row.appendChild(b); return row;
+}
+
+// Plain-text preview of an answer for its collapsed card
+function peek(text) {
+  return (text || "").replace(/```[\s\S]*?```/g, " ").replace(/^#+\s*/gm, "").replace(/[*_`>|#]/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, 260);
+}
+
+// Shape a rendered verdict: section labels, a big bottom line, a tickable checklist, colored names.
+const SECTIONS = /^(bottom line|where the team agrees|where they disagree|minority views|unsupported or doubtful|unchecked claims|what [\w .'-]{1,40} should verify)/i;
+function shapeVerdict(root) {
+  // "**Bottom line**\nRent first." renders as one paragraph: split the bold label off into its own line
+  for (const p of [...root.querySelectorAll(":scope > p")]) {
+    const f = p.firstElementChild;
+    if (f && f.tagName === "STRONG" && p.firstChild === f && SECTIONS.test(f.textContent.trim()) && p.textContent.trim() !== f.textContent.trim()) {
+      const label = document.createElement("p"); label.textContent = f.textContent.trim();
+      f.remove(); if (p.firstChild && p.firstChild.nodeName === "BR") p.firstChild.remove();
+      if (p.firstChild && p.firstChild.nodeType === 3) p.firstChild.nodeValue = p.firstChild.nodeValue.replace(/^\s+/, "");
+      p.before(label);
+    }
+  }
+  const kids = [...root.children];
+  kids.forEach(k => { if (/^advisor key:/i.test(k.textContent.trim())) k.classList.add("keyline"); });
+  let first = true;
+  kids.forEach((k, i) => {
+    const t = k.textContent.trim().replace(/[:.]$/, "");
+    if (t.length < 90 && SECTIONS.test(t) && !/^(UL|OL|TABLE)$/.test(k.tagName)) {
+      k.classList.add("sec"); if (first) { k.classList.add("first"); first = false; }
+      const next = kids[i + 1];
+      if (/^bottom line/i.test(t) && next && next.tagName === "P") next.classList.add("lead");
+      if (/verify/i.test(t) && next && /^(UL|OL)$/.test(next.tagName)) {
+        next.classList.add("checks");
+        next.querySelectorAll(":scope > li").forEach(li => {
+          const box = document.createElement("input"); box.type = "checkbox"; box.setAttribute("aria-label", "Done");
+          const wrap = document.createElement("span"); while (li.firstChild) wrap.appendChild(li.firstChild);
+          li.append(box, wrap);
+        });
+      }
+    }
+  });
+  // color each advisor's name where it appears in the text
+  const re = new RegExp("\\b(" + KNOWN.join("|") + ")\\b", "g");
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    if (!re.test(n.nodeValue) || n.parentElement.closest("code,pre,a,.sec")) { re.lastIndex = 0; continue; }
+    re.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = re.exec(n.nodeValue))) {
+      frag.append(n.nodeValue.slice(last, m.index));
+      const s = document.createElement("span"); s.className = "nm"; s.style.color = colorOf(m[1]); s.textContent = m[1];
+      frag.append(s); last = m.index + m[1].length;
+    }
+    frag.append(n.nodeValue.slice(last)); n.replaceWith(frag);
+  }
+}
+
+// One feed per project: switching projects shows only that project's runs and briefs.
+const FEEDS = {};
+function feedFor(project) {
+  if (!FEEDS[project]) {
+    const d = document.createElement("div");
+    d.className = "pfeed";
+    d.appendChild(emptyNote(project));
+    $("feed").appendChild(d);
+    FEEDS[project] = d;
+  }
+  return FEEDS[project];
+}
+
+function showFeed(project) {
+  for (const [p, d] of Object.entries(FEEDS)) d.style.display = p === project ? "" : "none";
+  feedFor(project).style.display = "";
+  renderSeats(); renderBrief(); updateCount();
+}
+
+function addToFeed(project, el) {
+  const f = feedFor(project);
+  f.querySelector(".empty")?.remove();
+  f.appendChild(el);
+  if (project === PROJECT) { showPane("d"); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+}
+
+function md(text) {
+  if (window.marked && window.DOMPurify)
+    return DOMPurify.sanitize(marked.parse(text || ""), {
+      FORBID_TAGS: ["img", "style", "iframe", "form", "input", "video", "audio", "svg", "math"],
+      FORBID_ATTR: ["style", "srcset"] });
+  return miniMd(text || "");
+}
+
+// Built-in fallback: escapes everything first, then adds a few safe formats.
+function miniMd(src) {
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null, para = [];
+  const flush = () => { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; }
+                        if (list) { out.push(`</${list}>`); list = null; } };
+  for (const line of src.split(/\r?\n/)) {
+    let m;
+    if (!line.trim()) { flush(); continue; }
+    if ((m = line.match(/^(#{1,4})\s+(.*)/))) { flush(); out.push(`<h3>${inline(m[2])}</h3>`); continue; }
+    if ((m = line.match(/^\s*[-*]\s+(.*)/)) || (m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
+      const type = /^\s*\d/.test(line) ? "ol" : "ul";
+      if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; }
+      if (list !== type) { if (list) out.push(`</${list}>`); out.push(`<${type}>`); list = type; }
+      out.push(`<li>${inline(m[1])}</li>`); continue;
+    }
+    if (/^\|.*\|$/.test(line.trim())) {
+      if (/^\|[\s:|-]+\|$/.test(line.trim())) continue;
+      if (list) { out.push(`</${list}>`); list = null; }
+      const cells = line.trim().slice(1, -1).split("|").map(c => `<td>${inline(c.trim())}</td>`).join("");
+      if (out.length && out[out.length - 1].startsWith("<table>")) out[out.length - 1] = out[out.length - 1].replace("</table>", `<tr>${cells}</tr></table>`);
+      else { flush(); out.push(`<table><tr>${cells}</tr></table>`); }
+      continue;
+    }
+    if (list) { out.push(`</${list}>`); list = null; }
+    para.push(line);
+  }
+  flush();
+  return out.join("\n");
+}
+
+async function api(path, body) {
+  const opt = { headers: { "X-Team-Token": TOKEN, "Content-Type": "application/json" } };
+  if (body) { opt.method = "POST"; opt.body = JSON.stringify(body); }
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({}));
+  data._status = r.status;
+  return data;
+}
+
+async function loadConfig() {
+  CFG = await api("/api/config");
+  const pct = Math.min(100, 100 * CFG.spent / CFG.limits.monthly_usd);
+  $("spendBox").textContent = `${money(CFG.spent)} / ${money(CFG.limits.monthly_usd)}`;
+  $("spendBox").title = `Spent ${money(CFG.spent)} of your ${money(CFG.limits.monthly_usd)} monthly limit`;
+  $("spendBox").classList.toggle("hot", pct >= 80);
+  if (!CFG.projects.includes(PROJECT)) PROJECT = "General";
+  $("projects").innerHTML = "";
+  for (const p of CFG.projects) {
+    const b = document.createElement("button");
+    b.textContent = p; if (p === PROJECT) b.className = "on";
+    b.onclick = () => { PROJECT = p; localStorageSet("project", p); clearContext(); showFeed(p); loadConfig(); loadHistory();
+                        toggleDrawer(false); };
+    $("projects").appendChild(b);
+  }
+  $("mproj").textContent = PROJECT;
+  $("kb").innerHTML = CFG.has_knowledge ? "About-me file: loaded"
+    : "About-me file: empty. Fill in " + esc(CFG.knowledge_path);
+  if (!$("mode").options.length) {
+    for (const [k, v] of Object.entries(CFG.modes)) $("mode").add(new Option(MODE_NAMES[k] || k[0].toUpperCase() + k.slice(1), k));
+    $("mode").value = CFG.default_mode;
+    $("target").add(new Option("Everyone", "everyone"));
+    CFG.members.filter(m => m.has_key).forEach(m => $("target").add(new Option(m.name + " only", m.name)));
+    $("judge").add(new Option("Rotate", "rotate"));
+    CFG.members.forEach(m => $("judge").add(new Option(m.name, m.name)));
+    $("judge").value = CFG.default_judge;
+    applyMode();
+  }
+  renderSeats();
+}
+
+function applyMode() {
+  const mode = CFG.modes[$("mode").value];
+  $("chips").innerHTML = CFG.members.map(m =>
+    `<label class="${m.has_key ? "" : "off"}" title="${m.has_key ? esc(m.model) : esc(m.missing)}">
+       <input type="checkbox" value="${m.name}" ${m.has_key ? "" : "disabled"}
+       ${m.has_key && mode.members.includes(m.name) ? "checked" : ""}><span class="dot" style="background:${colorOf(m.name)}"></span>${m.name}</label>`).join("");
+  $("rebuttal").checked = mode.rebuttal;
+  $("chips").querySelectorAll("input").forEach(i => i.onchange = () => { updateOptLabel(); queueEstimate(); });
+  updateOptLabel();
+  $("openDebateBox").style.display = $("mode").value === "debate" ? "" : "none";
+  queueEstimate();
+}
+
+function request() {
+  const q = $("q").value.trim();
+  return {
+    question: q, attachments: attachments.filter(f => !f.pending && !f.error && f.text).map(f => ({ name: f.name, text: f.text })),
+    share_attachments: !!$("shareAll")?.checked,
+    open_debate: $("mode").value === "debate" && $("openDebate").checked, mode: $("mode").value, judge: $("judge").value,
+    rebuttal: TARGET === "everyone" ? $("rebuttal").checked : false,
+    members: TARGET === "everyone" ? [...$("chips").querySelectorAll("input:checked")].map(i => i.value) : [TARGET],
+    context: context ? context.text : null,
+    project: PROJECT, use_memory: $("memory").checked,
+  };
+}
+
+function queueEstimate() { clearTimeout(estTimer); estTimer = setTimeout(estimate, 350); }
+async function estimate() {
+  const req = request();
+  if (!req.question) { $("est").textContent = ""; return; }
+  const p = await api("/api/estimate", req);
+  if (p._status !== 200) { $("est").textContent = p.error || ""; return; }
+  $("est").innerHTML = p.blocked ? `<span style="color:var(--bad)">${esc(p.blocked)}</span>`
+    : `~${money(p.estimate)} ${p.auto_ok ? "" : "· will ask first"}`;
+}
+
+async function send(confirmed = false, req = null) {
+  if (!req && attachments.some(f => f.pending)) { alert("Still reading an attachment. Give it a moment, then send."); return; }
+  req = req || request();
+  if (!req.question) return;
+  req.confirmed = confirmed;
+  const r = await api("/api/run", req);
+  if (r._status === 409) return showConfirm(r.plan, req);
+  if (r._status !== 200) { alert(r.error || "Something went wrong."); return; }
+  if (req.second_opinion) {                       // came from a Second opinion panel, not the composer: leave the composer alone
+    startRun(r.job, r.plan, req.shown || req.question, null, "Second opinion");
+    return;
+  }
+  $("q").value = ""; attachments = []; SHARE_ALL = false; renderFiles(); clearContext(); $("est").textContent = "";
+  startRun(r.job, r.plan, req.question + (req.attachments.length ? "\n\n📎 " + req.attachments.map(a => a.name).join(", ") : ""),
+           req.members.length === 1 && TARGET !== "everyone" ? TARGET : null);
+}
+
+function showConfirm(p, req) {
+  const box = document.createElement("div");
+  box.className = "run";
+  box.innerHTML = `<div class="confirm"><b>Approve this run?</b> Estimated ~${money(p.estimate)}
+    · month so far ${money(p.spent)} of ${money(p.monthly_limit)}
+    <table>${p.lines.map(l => `<tr><td>${l.member}</td><td>${l.stage}</td><td>~${money(l.cost)}</td></tr>`).join("")}</table>
+    ${p.skipped.length ? `<div class="err">Skipped: ${esc(p.skipped.join(", "))}</div>` : ""}
+    <div class="actions"><button class="btn primary">Run it</button><button class="btn">Cancel</button></div></div>`;
+  const [ok, no] = box.querySelectorAll("button");
+  ok.onclick = () => { box.remove(); send(true, req); };
+  no.onclick = () => box.remove();
+  addToFeed(p.project || PROJECT, box);
+}
+
+async function followUp(name) {
+  const b = await api("/api/brief?project=" + encodeURIComponent(PROJECT) + "&name=" + encodeURIComponent(name));
+  if (b._status !== 200) return;
+  // Carry the question and consolidated assessment forward, not every raw answer, to keep cost down
+  const t = b.text;
+  const cut = t.indexOf("## Independent answers");
+  context = { name, text: cut > 0 ? t.slice(0, cut) : t.slice(0, 12000) };
+  $("ctxName").textContent = name; $("ctx").style.display = "block"; $("q").focus(); queueEstimate();
+}
+function clearContext() { context = null; $("ctx").style.display = "none"; queueEstimate(); }
+
+async function loadHistory() {
+  const r = await api("/api/briefs?project=" + encodeURIComponent(PROJECT));
+  $("hist").innerHTML = "";
+  for (const n of r.briefs || []) {
+    const b = document.createElement("button");
+    const m = n.match(/^(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})_([a-z]+)_(.*)\.md$/);
+    b.innerHTML = m ? `${esc(m[5].replace(/_/g, " "))}<small>${m[1]} ${m[2]}:${m[3]} · ${m[4]}</small>` : esc(n);
+    b.onclick = () => { openBrief(n); toggleDrawer(false); };
+    $("hist").appendChild(b);
+  }
+}
+
+function printBrief(name, text) {
+  const w = window.open("", "_blank");
+  if (!w) { alert("Allow pop-ups for this page to print."); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(name)}</title>
+    <style>body{font:12pt/1.5 Georgia,serif;max-width:7in;margin:0.6in auto;color:#111}
+    h1{font-size:20pt}h2{font-size:15pt;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:22px}
+    h3{font-size:12.5pt}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:3px 7px;font-size:10pt}</style>
+    </head><body>${md(text)}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+}
+
+async function newProject() {
+  const name = prompt("New project name:");
+  if (!name) return;
+  const r = await api("/api/project", { name });
+  PROJECT = r.name; localStorageSet("project", PROJECT); showFeed(PROJECT); await loadConfig(); loadHistory(); editProject();
+}
+
+async function editProject() {
+  const proj = PROJECT;
+  const p = await api("/api/project?project=" + encodeURIComponent(proj));
+  const el = document.createElement("div");
+  el.className = "run";
+  el.innerHTML = `<div class="editor"><b>${esc(proj)}: project instructions</b>
+    <div class="meta">Sent to every AI on every question in this project. Background, goals, constraints, decisions made.</div>
+    <textarea></textarea><div class="actions"><button class="btn primary">Save</button><button class="btn">Close</button></div></div>`;
+  el.querySelector("textarea").value = p.instructions || "";
+  const [save, close] = el.querySelectorAll("button");
+  save.onclick = async () => { await api("/api/project", { name: proj, instructions: el.querySelector("textarea").value });
+    save.textContent = "Saved ✓"; queueEstimate(); };
+  close.onclick = () => el.remove();
+  addToFeed(proj, el);
+}
+
+// Attach any file: text files are read here; PDFs, Office files and pictures go to the console,
+// which reads them on the PC (or has Gemini describe a photo or scan) and returns plain text.
+let SHARE_ALL = false;   // per question: resets after each send
+const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|html?|xml|log|py|js|ts|css|ya?ml|ini|cfg|conf|bat|ps1|sh|sql|rtf|eml|srt|vtt)$/i;
+function fileAsBase64(f) {
+  return new Promise((res, rej) => { const r = new FileReader();
+    r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+}
+async function addFiles(list) {
+  for (const f of [...list]) {
+    const item = { name: f.name || "pasted-image.png", text: "", note: "", pending: true, error: "" };
+    if (f.size > 15 * 1024 * 1024) { item.pending = false; item.error = "over 15 MB, too large to attach"; attachments.push(item); continue; }
+    attachments.push(item); renderFiles();
+    try {
+      if (TEXT_EXT.test(item.name) && f.size < 3_000_000) {
+        item.text = await f.text(); item.note = "text file";
+      } else {
+        item.note = /\.(png|jpe?g|webp|heic|heif|gif|bmp)$/i.test(item.name) ? "reading the picture (about 10–30 seconds)" : "reading…";
+        renderFiles();
+        const r = await api("/api/extract", { name: item.name, data: await fileAsBase64(f) });
+        if (r._status === 200) { item.text = r.text; item.note = r.note; }
+        else item.error = (r.error || "couldn't read it").replace("Couldn't attach " + item.name + ": ", "");
+      }
+    } catch (e) { item.error = "couldn't read it"; }
+    item.pending = false; renderFiles(); queueEstimate();
+  }
+}
+
+const footer = document.querySelector("footer");
+["dragenter", "dragover"].forEach(ev => footer.addEventListener(ev, e => { e.preventDefault(); footer.classList.add("drag"); }));
+["dragleave", "drop"].forEach(ev => footer.addEventListener(ev, e => { e.preventDefault(); footer.classList.remove("drag"); }));
+footer.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { if (!footer.contains(e.target)) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
+(function voice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = $("mic");
+  if (!SR) { mic.onclick = () => alert("This browser doesn't support dictation. Press Windows+H to use Windows voice typing."); return; }
+  let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = false;
+    const base = $("q").value;
+    let said = "";
+    rec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) said += e.results[i][0].transcript + " ";
+      $("q").value = (base ? base + " " : "") + said; queueEstimate(); };
+    rec.onend = () => { rec = null; mic.classList.remove("on"); };
+    rec.onerror = () => {};
+    rec.start(); mic.classList.add("on");
+  };
+})();
+
+function renderFiles() {
+  $("files").innerHTML = "";
+  attachments.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "file" + (f.error ? " bad" : "");
+    const info = f.error ? f.error : f.pending ? `<span class="spinner"></span>${esc(f.note || "reading…")}`
+      : `${Math.max(1, Math.round(f.text.length / 1000))}k characters · ${esc(f.note)}`;
+    d.innerHTML = `<span>📎 <b>${esc(f.name)}</b> <small>${f.error ? esc(info) : info}</small></span>`;
+    const x = document.createElement("button"); x.textContent = "✕"; x.setAttribute("aria-label", "Remove " + f.name);
+    x.onclick = () => { attachments.splice(i, 1); renderFiles(); queueEstimate(); };
+    d.appendChild(x); $("files").appendChild(d);
+  });
+  if (attachments.some(f => !f.error)) {
+    const s = document.createElement("label"); s.className = "share";
+    s.title = "Only for files you trust. ChatGPT and Grok can read files on this PC, so a file with hidden instructions could try to misuse that.";
+    s.innerHTML = `<input type="checkbox" id="shareAll" ${SHARE_ALL ? "checked" : ""}> Also send these to ChatGPT and Grok <small>(only files you trust)</small>`;
+    s.querySelector("input").onchange = e => { SHARE_ALL = e.target.checked; queueEstimate(); };
+    $("files").appendChild(s);
+  }
+}
+
+$("fileIn").onchange = async e => { await addFiles(e.target.files); e.target.value = ""; };
+$("mode").onchange = applyMode;
+$("target").onchange = () => setTarget($("target").value);
+$("judge").onchange = queueEstimate;
+$("rebuttal").onchange = queueEstimate;
+$("memory").onchange = queueEstimate;
+$("openDebate").onchange = queueEstimate;
+$("q").addEventListener("input", queueEstimate);
+$("q").addEventListener("paste", e => {      // paste a screenshot straight into the box
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+
+// ---------- Council layout: seats, discussion, brief ----------
+const RUNS = {}, FOCUS = {}, SEATS = {};
+let TARGET = "everyone";
+
+function toggleDrawer(open) {
+  $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open);
+  if (open) $("drawer").querySelector("button")?.focus();
+}
+function showPane(which) {
+  $("panes").classList.toggle("show-brief", which === "b");
+  $("tabD").classList.toggle("on", which !== "b"); $("tabB").classList.toggle("on", which === "b");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleDrawer(false); });
+
+// Decorative wave lines for a seat, drawn in the advisor's color
+function waveSvg(i) {
+  let paths = "";
+  for (let k = 0; k < 14; k++) {
+    const amp = 10 + k * 0.9, ph = i * 1.3 + k * 0.09, pts = [];
+    for (let x = 0; x <= 300; x += 10) pts.push(`${x},${(32 + amp * Math.sin(x / 300 * Math.PI * 1.6 + ph) * Math.sin(x / 300 * Math.PI)).toFixed(1)}`);
+    paths += `<polyline points="${pts.join(" ")}" fill="none" stroke="var(--sc)" stroke-width="1" opacity="${(0.12 + k * 0.045).toFixed(2)}"/>`;
+  }
+  return `<svg class="wave" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>`;
+}
+
+function readiness(m) {
+  if (!m.has_key) return { cls: "off", text: /switched off/.test(m.missing || "") ? "Off" : m.plan ? "Not set up" : "No key" };
+  return { cls: "", text: m.plan ? "Ready" : "Ready · API" };
+}
+function renderSeats() {
+  if (!CFG) return;
+  const state = SEATS[PROJECT] || {};
+  $("seats").innerHTML = "";
+  CFG.members.forEach((m, i) => {
+    const s = state[m.name] || readiness(m);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "seat " + (m.has_key ? s.cls : "off") + (TARGET === m.name ? " pick" : "");
+    b.style.setProperty("--sc", colorOf(m.name));
+    b.title = (m.has_key ? (TARGET === m.name ? "Back to asking everyone" : `Ask ${m.name} only`) : (m.missing || "Not set up")) + ` (${s.text})`;
+    b.setAttribute("aria-pressed", TARGET === m.name ? "true" : "false");
+    b.innerHTML = `<span class="nm2"><span class="glyph">${initials(m.name)}</span>${esc(m.name)}</span>${waveSvg(i)}
+      <span class="st"><i></i><span class="stt">${esc(TARGET === m.name ? "Asking directly" : s.text)}</span></span>`;
+    b.onclick = () => { if (m.has_key) setTarget(TARGET === m.name ? "everyone" : m.name); };
+    $("seats").appendChild(b);
+  });
+}
+function setSeat(project, name, cls, text) {
+  (SEATS[project] = SEATS[project] || {})[name] = { cls, text };
+  if (project === PROJECT) renderSeats();
+}
+function setTarget(t) {
+  TARGET = t; $("target").value = t;
+  $("target").classList.toggle("direct", t !== "everyone");
+  $("target").style.setProperty("--sc", colorOf(t));
+  $("q").placeholder = t === "everyone" ? "Ask the council…" : `Ask ${t} directly…`;
+  renderSeats(); updateOptLabel(); queueEstimate();
+}
+function updateOptLabel() {
+  const n = $("chips").querySelectorAll("input:checked").length;
+  $("optToggle").textContent = TARGET === "everyone" ? `${n} advisor${n === 1 ? "" : "s"} ▾` : `Direct to ${TARGET} · no judge`;
+  $("optToggle").setAttribute("aria-expanded", $("opts").classList.contains("open") ? "true" : "false");
+}
+
+function runsFor(p) { return RUNS[p] = RUNS[p] || []; }
+function updateCount() {
+  const n = runsFor(PROJECT).length;
+  $("qcount").textContent = n ? `${n} question${n === 1 ? "" : "s"}` : "";
+  const f = FOCUS[PROJECT];
+  $("useConc").style.display = f && f.brief && !context && !f.direct ? "" : "none";
+}
+function focusRun(run, openPane) {
+  FOCUS[run.project] = run;
+  if (run.project === PROJECT) { renderBrief(); updateCount(); if (openPane) showPane("b"); }
+}
+
+function renderBrief() {
+  const run = FOCUS[PROJECT], el = $("brief");
+  if (!run) {
+    el.innerHTML = `<div class="bwait">After a group question, the judge summarizes the recommendation, the disagreements and what to verify before acting.</div>`;
+    return;
+  }
+  if (run.direct) {
+    el.innerHTML = `<div class="bwait">This was a direct question to <span class="nm" style="color:${colorOf(run.direct)}">${esc(run.direct)}</span>.
+      Direct questions skip the judge, so there is no council brief. Ask everyone for a council brief.</div>`;
+    return;
+  }
+  if (!run.verdict) {
+    el.innerHTML = run.finished
+      ? (run.noJudge
+          ? `<div class="bwait">No council brief for this question: no judge was available. The judge must be Claude or Gemini, and neither is set up. The answers are in the discussion.</div>`
+          : Object.keys(run.answers).length >= 2
+            ? `<div class="bwait">No council brief for this question: the judge didn't return one. The reason is in the notes under the question, and the answers are in the discussion.</div>`
+            : `<div class="bwait">No council brief for this question: fewer than two advisors answered. Their answers are in the discussion.</div>`)
+      : `<div class="bwait"><span class="spinner"></span>${esc(run.status || "Waiting for answers")}. The brief appears here when the judge finishes.</div>`;
+    return;
+  }
+  const answered = Object.keys(run.answers).length;
+  el.innerHTML = `<div class="md">${md(run.verdict.text)}</div>
+    <div class="bmeta">Judge · <span class="nm" style="color:${colorOf(run.verdict.judge)}">${esc(run.verdict.judge)}</span>
+      · ${answered} of ${run.members.length} advisors answered${run.brief ? "<br>Saved: " + esc(run.brief) : ""}</div>
+    <div class="actions"></div>`;
+  shapeVerdict(el.querySelector(".md"));
+  // the key line and section labels read better in this pane's blue-label style
+  if (run.brief) {
+    const fu = document.createElement("button"); fu.className = "btn"; fu.textContent = "Follow up on this";
+    fu.onclick = () => { followUp(run.brief); showPane("d"); };
+    el.querySelector(".actions").appendChild(fu);
+  }
+}
+
+// Copy helpers shared by the pane icons
+function copyText(btn, plain, html) {
+  const done = ok => { btn.classList.toggle("done", ok); const t = btn.title; btn.title = ok ? "Copied" : "Couldn't copy";
+    setTimeout(() => { btn.classList.remove("done"); btn.title = t; }, 1600); };
+  (async () => {
+    try {
+      if (html && window.ClipboardItem && navigator.clipboard?.write)
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([plain], { type: "text/plain" }),
+          "text/html": new Blob([html], { type: "text/html" }) })]);
+      else await navigator.clipboard.writeText(plain);
+      done(true);
+    } catch (e) {
+      const t = document.createElement("textarea"); t.value = plain; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} t.remove(); done(ok);
+    }
+  })();
+}
+function discussionText() {
+  return runsFor(PROJECT).map(r => {
+    let s = `## ${r.direct ? "Direct question to " + r.direct : "Question (" + (MODE_NAMES[r.mode] || r.mode) + ")"}\n\n${r.question}\n`;
+    for (const [m, t] of Object.entries(r.answers)) s += `\n### ${m}\n\n${t}\n`;
+    for (const [m, t] of Object.entries(r.rebuttals || {})) s += `\n### ${m} (rebuttal)\n\n${t}\n`;
+    if (r.verdict) s += `\n### Council brief (judge: ${r.verdict.judge})\n\n${r.verdict.text}\n`;
+    return s;
+  }).join("\n---\n\n");
+}
+function copyDiscussion(btn) {
+  const plain = discussionText();
+  if (!plain) return;
+  copyText(btn, plain, md(plain));
+}
+async function focusedBriefText() {
+  const run = FOCUS[PROJECT];
+  if (!run) return "";
+  if (run.brief && !run.briefText) {
+    const b = await api("/api/brief?project=" + encodeURIComponent(run.project) + "&name=" + encodeURIComponent(run.brief));
+    if (b._status === 200) run.briefText = b.text;
+  }
+  return run.briefText || (run.verdict ? run.verdict.text : "");
+}
+function copyFocused(btn) {
+  const run = FOCUS[PROJECT];
+  if (!run) return;
+  // text is prefetched when a run finishes, so the click can copy right away
+  const t = run.briefText || (run.verdict ? run.verdict.text : "");
+  if (t) copyText(btn, t, md(t)); else focusedBriefText().then(x => x && copyText(btn, x, md(x)));
+}
+async function printFocused() {
+  const t = await focusedBriefText();
+  if (t) printBrief(FOCUS[PROJECT].brief || "Council brief", t);
+}
+function useConclusion() { const f = FOCUS[PROJECT]; if (f && f.brief) followUp(f.brief); }
+function newMeeting() {
+  const f = feedFor(PROJECT); f.innerHTML = ""; f.appendChild(emptyNote(PROJECT));
+  RUNS[PROJECT] = []; delete FOCUS[PROJECT]; delete SEATS[PROJECT];
+  clearContext(); setTarget("everyone"); renderBrief(); updateCount(); showPane("d"); $("q").focus();
+}
+function emptyNote(project) {
+  const d = document.createElement("div"); d.className = "empty";
+  d.innerHTML = `<h3>Open the discussion</h3><p>Ask everyone, or select an advisor above for a direct question.
+    Each reply appears here as it arrives. Earlier briefs for ${esc(project)} are under History.</p>`;
+  return d;
+}
+
+// One question and its replies in the discussion pane
+function turnEl(run) {
+  const el = document.createElement("div");
+  el.className = "turn";
+  const when = run.when || new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const label = run.label || (run.direct ? `Direct to ${run.direct}` : (MODE_NAMES[run.mode] || run.mode));
+  el.innerHTML = `<div class="entry"><div class="av" aria-hidden="true">${esc(userInitials())}</div><div class="eb">
+      <div class="who"><b>${esc(userName())}</b><small>${esc(label)} · ${esc(when)}</small></div>
+      <div class="qtext">${esc(run.question.length > 1500 ? run.question.slice(0, 1500) + " …" : run.question)}</div>
+      <div class="notes"></div><div class="status"></div><div class="actions qacts" style="display:none"></div></div></div>`;
+  return el;
+}
+function addAnswer(run, name, text, kind, info) {
+  const e = document.createElement("div");
+  e.className = "entry"; e.style.setProperty("--sc", colorOf(name));
+  e.innerHTML = `<div class="av adv" aria-hidden="true">${initials(name)}</div><div class="eb">
+      <div class="who"><b style="color:${colorOf(name)}">${esc(baseName(name))}</b><small>${esc(kind === "rebuttals" ? (name.includes(" · round ") ? "debate " + name.split(" · ")[1] : "rebuttal") : info || "")}</small></div>
+      <div class="preview">${esc(peek(text))}</div><div class="full md">${md(text)}</div>
+      <button class="link">View ↗</button></div>`;
+  const full = e.querySelector(".full");
+  full.appendChild(copyRow(text, full));
+  const btn = e.querySelector(".link");
+  btn.onclick = () => { e.classList.toggle("open"); btn.textContent = e.classList.contains("open") ? "Hide" : "View ↗"; };
+  run.el.appendChild(e);
+}
+function addFailure(run, name, why) {
+  const e = document.createElement("div");
+  e.className = "entry"; e.style.setProperty("--sc", colorOf(name));
+  e.innerHTML = `<div class="av adv" aria-hidden="true">${initials(name)}</div><div class="eb">
+    <div class="who"><b style="color:${colorOf(name)}">${esc(name)}</b></div><div class="err">${esc(why)}</div></div>`;
+  run.el.appendChild(e);
+}
+function finishActions(run) {
+  const box = run.el.querySelector(".qacts");
+  box.innerHTML = ""; box.style.display = "flex";
+  if (!run.direct && run.verdict) {
+    const v = document.createElement("button"); v.className = "link"; v.textContent = "View brief";
+    v.onclick = () => focusRun(run, true); box.appendChild(v);
+  }
+  if (run.brief) {
+    const f = document.createElement("button"); f.className = "link"; f.textContent = run.direct ? "Use reply" : "Follow up";
+    f.onclick = () => followUp(run.brief); box.appendChild(f);
+  }
+  if (run.brief && !run.direct) {
+    const s = document.createElement("button"); s.className = "link"; s.textContent = "Second opinion";
+    s.onclick = () => secondOpinion(run, s); box.appendChild(s);
+  }
+}
+
+// Second opinion: send the same question, files and verdict to the advisors who sat out or failed,
+// and have the judge update the verdict with what they add.
+const SECOND_PROMPT = "SECOND OPINION. Other advisors already answered the question below, and a judge consolidated their " +
+  "answers (shown above as context when you can see it). Give your own independent read first. Then say specifically what " +
+  "the earlier verdict missed, got wrong or overstated, and what you agree with. If you can't see an earlier verdict, just " +
+  "give your independent read.\nJudge: write an updated assessment that combines the earlier verdict with these new " +
+  "answers, opening with a short \"What changed\" section.\n\nORIGINAL QUESTION:\n";
+async function secondOpinion(run, btn) {
+  if (run.el.querySelector(".second")) return;
+  btn.disabled = true;
+  const d = await api("/api/second_prepare", { project: run.project, brief: run.brief });
+  btn.disabled = false;
+  if (d._status !== 200) { alert(d.error || "Couldn't load that brief."); return; }
+  const ready = CFG.members.filter(m => m.has_key);
+  const missing = ready.filter(m => !d.answered.includes(m.name)).map(m => m.name);
+  const canRead = ready.filter(m => !m.isolated).map(m => m.name);
+  const box = document.createElement("div"); box.className = "confirm second";
+  box.innerHTML = `<b>Second opinion</b>
+    <div class="note dim" style="color:var(--soft)">Answered before: ${esc(d.answered.join(", ") || "none")}.
+      ${d.attachments.length ? `Files: ${esc(d.attachments.map(a => a.name).join(", "))}.` : ""}</div>
+    <div class="chips" style="margin:10px 0">${ready.map(m => `<label><input type="checkbox" value="${esc(m.name)}" ${missing.includes(m.name) ? "checked" : ""}>
+      <span class="dot" style="background:${colorOf(m.name)}"></span>${esc(m.name)}</label>`).join("")}</div>
+    <label class="share" style="padding-left:0"><input type="checkbox" class="sh"> Share the files and the earlier verdict with
+      ${esc(canRead.join(" and ") || "the advisors that can read files")} <small>(only if you trust the files)</small></label>
+    <div class="note dim">Without this, ${esc(canRead.join(" and ") || "those advisors")} sit out when there are files, or answer without seeing the earlier verdict.</div>
+    <div class="actions"><button class="btn primary">Get second opinion</button><button class="btn">Cancel</button></div>`;
+  const [go, no] = box.querySelectorAll(".actions button");
+  no.onclick = () => box.remove();
+  go.onclick = () => {
+    const members = [...box.querySelectorAll(".chips input:checked")].map(i => i.value);
+    if (!members.length) { alert("Pick at least one advisor."); return; }
+    const req = { question: SECOND_PROMPT + d.question, shown: "Second opinion on: " + d.question.slice(0, 600),
+      attachments: d.attachments, context: d.verdict ? "EARLIER COUNCIL VERDICT:\n" + d.verdict : null,
+      members, mode: "standard", judge: $("judge").value, rebuttal: false, project: run.project, use_memory: false,
+      share_attachments: box.querySelector(".sh").checked, second_opinion: true };
+    box.remove(); send(false, req);
+  };
+  run.el.querySelector(".eb").appendChild(box);
+}
+
+const failWhy = v => /503|overload|high demand|UNAVAILABLE/i.test(v) ? "No answer: provider overloaded"
+  : /timed out|timeout/i.test(v) ? "No answer: timed out" : "No answer: error";
+
+function startRun(jobId, p, shownQuestion, direct, label) {
+  const run = { id: jobId, project: p.project || PROJECT, question: shownQuestion, mode: p.mode, members: p.members, label: label || null,
+                noJudge: (p.skipped || []).some(s => s.includes("no judge available")),
+                direct: direct || null, answers: {}, rebuttals: {}, verdict: null, finished: false, status: "Starting" };
+  run.el = turnEl(run);
+  if (p.skipped && p.skipped.length)
+    run.el.querySelector(".notes").innerHTML = p.skipped.map(s => `<div class="note">${esc(s)}</div>`).join("");
+  runsFor(run.project).push(run);
+  addToFeed(run.project, run.el);
+  for (const m of p.members) setSeat(run.project, m, "wait", "Working…");
+  focusRun(run);
+  const seen = new Set();
+  const timer = setInterval(async () => {
+    const j = await api("/api/job/" + jobId);
+    if (j._status !== 200) return;
+    run.status = j.status || "";
+    run.el.querySelector(".status").innerHTML = j.finished ? "" : '<span class="spinner"></span>' + esc(run.status);
+    for (const kind of ["answers", "rebuttals"]) {
+      for (const [m, r] of Object.entries(j[kind] || {})) {
+        if (seen.has(kind + m)) continue; seen.add(kind + m);
+        run[kind][m] = r.text;
+        addAnswer(run, m, r.text, kind, r.plan ? "on plan" : money(r.cost) + (r.exact ? "" : " est."));
+        if (kind === "answers") setSeat(run.project, m, "", "Answered");
+        else setSeat(run.project, baseName(m), "", m.includes(" · round ") ? "Debating · " + m.split(" · ")[1] : "Answered + rebuttal");
+      }
+    }
+    for (const [k, v] of Object.entries(j.errors || {})) {
+      if (seen.has("e" + k)) continue; seen.add("e" + k);
+      const m = k.split(" (")[0];
+      if (/\(answer\)$/.test(k)) { addFailure(run, m, failWhy(v)); setSeat(run.project, m, "fail", failWhy(v).replace("No answer: ", "")); }
+      else run.el.querySelector(".notes").insertAdjacentHTML("beforeend", `<div class="note dim">${esc(k)}: ${esc(v.slice(0, 200))}</div>`);
+    }
+    for (const [m, r] of Object.entries(j.verdicts || {})) {
+      if (seen.has("v" + m)) continue; seen.add("v" + m);
+      run.verdict = { judge: m, text: r.text };
+    }
+    if (FOCUS[run.project] === run && run.project === PROJECT) renderBrief();
+    if (j.finished) {
+      clearInterval(timer);
+      run.finished = true; run.brief = j.brief || null;
+      for (const m of run.members) if (!run.answers[m] && SEATS[run.project]?.[m]?.cls === "wait") setSeat(run.project, m, "fail", "No answer");
+      if (run.brief) {
+        api("/api/brief?project=" + encodeURIComponent(run.project) + "&name=" + encodeURIComponent(run.brief))
+          .then(b => { if (b._status === 200) run.briefText = b.text; });
+        run.el.querySelector(".notes").insertAdjacentHTML("beforeend", `<div class="note dim">Cost ${money(j.cost || 0)} · saved as ${esc(run.brief)}</div>`);
+      }
+      finishActions(run);
+      if (FOCUS[run.project] === run) focusRun(run);
+      loadConfig(); loadHistory();
+    }
+  }, 1500);
+}
+
+// Reopen a saved brief as a turn in the discussion, with its verdict in the brief pane
+function parseBrief(text) {
+  const sec = (start, stops) => {
+    const i = text.search(start); if (i < 0) return "";
+    const rest = text.slice(i).replace(/^.*\n/, "");
+    let end = rest.length;
+    for (const s of stops) { const k = rest.search(s); if (k >= 0 && k < end) end = k; }
+    return rest.slice(0, end).trim();
+  };
+  const names = KNOWN.join("|");
+  const question = sec(/^## Question\s*$/m, [/^## /m]);
+  const vm = text.match(/^## Consolidated assessment \((\w+)\)/m);
+  const verdict = vm ? { judge: vm[1], text: sec(/^## Consolidated assessment/m, [/^## Independent answers/m]) } : null;
+  const block = sec(/^## Independent answers\s*$/m, [/^## Rebuttal round/m, /^## Cost of this brief/m, /^## Not included/m]);
+  const answers = {};
+  const re = new RegExp(`^### (${names})  \\(.*\\)\\s*$`, "gm");
+  const hits = [...block.matchAll(re)];
+  hits.forEach((h, i) => { answers[h[1]] = block.slice(h.index + h[0].length, i + 1 < hits.length ? hits[i + 1].index : undefined).trim(); });
+  const rb = sec(/^## Rebuttal round\s*$/m, [/^## Cost of this brief/m, /^## Not included/m]);
+  const rebuttals = {};
+  const rr = [...rb.matchAll(new RegExp(`^### (${names}) responds\\s*$`, "gm"))];
+  rr.forEach((h, i) => { rebuttals[h[1]] = rb.slice(h.index + h[0].length, i + 1 < rr.length ? rr[i + 1].index : undefined).trim(); });
+  return { question, verdict, answers, rebuttals };
+}
+async function openBrief(name) {
+  const proj = PROJECT;
+  const b = await api("/api/brief?project=" + encodeURIComponent(proj) + "&name=" + encodeURIComponent(name));
+  if (b._status !== 200) return;
+  const p = parseBrief(b.text);
+  const m = name.match(/^(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})_([a-z]+)_/);
+  const run = { id: "saved:" + name, project: proj, question: p.question.replace(/\n*===== ATTACHED FILE[\s\S]*$/, "") || name,
+                mode: m ? m[4] : "standard", members: Object.keys(p.answers), direct: null, answers: p.answers,
+                rebuttals: p.rebuttals, verdict: p.verdict, finished: true, brief: name, briefText: b.text,
+                when: m ? `${m[1]} ${m[2]}:${m[3]}` : "saved" };
+  if (!p.verdict && run.members.length === 1) run.direct = run.members[0];
+  run.el = turnEl(run);
+  run.el.querySelector(".notes").innerHTML = `<div class="note dim">Reopened from saved brief ${esc(name)}</div>`;
+  runsFor(proj).push(run);
+  addToFeed(proj, run.el);
+  for (const [n, t] of Object.entries(p.answers)) addAnswer(run, n, t, "answers", "");
+  for (const [n, t] of Object.entries(p.rebuttals)) addAnswer(run, n, t, "rebuttals", "");
+  if (!Object.keys(p.answers).length) {          // older or unusual format: show the whole brief
+    const e = document.createElement("div"); e.className = "md"; e.innerHTML = md(b.text); run.el.appendChild(e);
+  }
+  finishActions(run);
+  focusRun(run);
+}
+
+// First run: ask the owner's name once. It goes into the advisors' instructions and on screen.
+function firstRun() {
+  const d = document.createElement("dialog"); d.className = "settings";
+  d.innerHTML = `<div class="sh"><b>Welcome to THE TEAM</b></div><div class="sb">
+    <p style="margin:0;color:var(--soft)">What should the advisors call you? Your name goes into their instructions
+      and appears on your questions. It stays in team_config.json on this computer.</p>
+    <label for="fr" style="font-size:13px;color:var(--dim)">Your name</label>
+    <input id="fr" maxlength="60" autocomplete="name" style="height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:10px;padding:0 12px;font:inherit">
+    <div class="note" id="frErr"></div>
+    <div class="actions" style="margin:0"><button class="btn primary" id="frGo">Save</button></div>
+    <div class="note">Next: add a little background in Knowledge/about_me.md, then run Check Team to sign in and safety-test each advisor.</div></div>`;
+  document.body.appendChild(d); d.showModal();
+  const go = async () => {
+    const r = await api("/api/user", { name: d.querySelector("#fr").value });
+    if (r._status !== 200) { d.querySelector("#frErr").textContent = r.error || "Couldn't save that."; return; }
+    CFG.user = r.user; d.close(); d.remove();
+  };
+  d.querySelector("#frGo").onclick = go;
+  d.querySelector("#fr").addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  d.addEventListener("cancel", e => e.preventDefault());
+}
+
+// Reading settings, kept per device
+const SETTINGS_KEY = "team.settings.v1";
+function readSettings() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); } catch (e) {}
+  const phone = matchMedia("(max-width: 820px)").matches;
+  return Object.assign({ size: phone ? 1.12 : 1, lh: 1.6, bright: false }, s || {});
+}
+function applySettings(s) {
+  document.documentElement.style.setProperty("--scale", s.size);
+  document.documentElement.style.setProperty("--cscale", Math.min(s.size, 1.12));   // keep the composer from crowding a phone screen
+  document.documentElement.style.setProperty("--lh", s.lh);
+  document.body.classList.toggle("bright", !!s.bright);
+  const pv = document.getElementById("setPreview");
+  if (pv) { pv.style.fontSize = (15 * s.size).toFixed(1) + "px"; pv.style.lineHeight = s.lh; }
+}
+function saveSettings() {
+  const s = { size: +(document.querySelector('[name=size]:checked')?.value || 1),
+              lh: +(document.querySelector('[name=lh]:checked')?.value || 1.6), bright: $("brightOpt").checked };
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
+  applySettings(s);
+}
+function openSettings() {
+  const s = readSettings();
+  document.querySelectorAll("[name=size]").forEach(r => r.checked = +r.value === +s.size);
+  document.querySelectorAll("[name=lh]").forEach(r => r.checked = +r.value === +s.lh);
+  $("brightOpt").checked = !!s.bright;
+  applySettings(s);
+  $("settings").showModal();
+}
+document.querySelectorAll("#settings input").forEach(i => i.addEventListener("change", saveSettings));
+applySettings(readSettings());
+
+$("copyAllBtn").innerHTML = COPY_ICON; $("copyBriefBtn").innerHTML = COPY_ICON;
+loadConfig().then(() => { showFeed(PROJECT); if (!CFG.user || !CFG.user.name) firstRun(); }); loadHistory();
+if (window.innerWidth > 820) $("q").focus();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>
