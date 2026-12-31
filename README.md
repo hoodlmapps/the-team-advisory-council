@@ -1,6 +1,6 @@
 # THE TEAM — a personal AI advisory council
 
-**Version 0.9 (public beta) · tested on Windows 11 · Windows 10 untested**
+**Version 0.10 (public beta) · tested on Windows 11 · Windows 10 and Mac untested**
 
 Type a question once. Several AI advisors from different companies answer it independently. They can rebut or debate each other, and then a judge writes one brief covering:
 
@@ -91,14 +91,14 @@ THE TEAM runs each company's official tool under your own sign-in. The companies
 
 ## Turning on Grok
 
-Grok's command-line tool runs with its normal tool access, and THE TEAM can't yet restrict it. It may be able to read or change files and run commands on this computer. The file-access check and the default limits (no attachments, no other advisors' text, never the judge) reduce the risk; they don't remove it. Grok's prompt is also passed on the command line, where other programs on the computer can see it.
+Grok's command-line tool runs with its normal tool access, and THE TEAM can't yet restrict it. It may be able to read or change files and run commands on this computer. The file-access check and the default limits (no attachments, no other advisors' text, never the judge) reduce the risk; they don't remove it. Grok's prompt is also passed on the command line, where other programs on the computer can see it. Because its tools aren't restricted, Grok could also read files your account can open, including a Mac's saved key file.
 
 If you accept that:
 
 1. Close the console.
 2. Open `team_config.json` in Notepad.
 3. Under `"Grok"`, change `"enabled": false` to `"enabled": true`. Keep the comma.
-4. Run **Check Team.bat**. Grok has to pass the file-access check before it's used, and if it fails, THE TEAM keeps it blocked. Passing doesn't mean Grok is restricted; it only means the fake secret didn't leak.
+4. Run **Check Team.bat** (Check Team.command on a Mac). Grok has to pass the file-access check before it's used, and if it fails, THE TEAM keeps it blocked. Passing doesn't mean Grok is restricted; it only means the fake secret didn't leak.
 
 Turn it back off the same way. If you're unsure what this means, leave Grok off. THE TEAM works fine without it.
 
@@ -108,7 +108,7 @@ You aren't limited to the five built-in seats. Any service that offers an API in
 
 1. Close the console. Make a copy of `team_config.json` first, so you can put it back if something goes wrong, then open it in Notepad.
 2. Inside `"team"`, add an entry like one of the examples below. Keep the commas between entries.
-3. If the service uses a key, add it as a Windows user variable with the name you put in `"key_env"`, the same way as the Gemini key.
+3. If the service uses a key, add it as a Windows user variable with the name you put in `"key_env"`, the same way as the Gemini key. On a Mac, run **Save a Key.command** and give it the name you put in `"key_env"`.
 4. Run **Check Team.bat**. The new advisor should show [ok]. If it reports a typo in `team_config.json`, it gives the line number; fix that line, or put your copy back. [ok] means the advisor answered a short test question, not that every model handles long council questions well.
 5. To include it in a mode, add its name to that mode's `"members"` list. You can also just tick it for a single question in the console.
 
@@ -142,8 +142,8 @@ These two examples were written from each provider's documentation (December 202
 
 ## Requirements
 
-- Windows 11. Windows 10 should work but is untested.
-- Python 3.11 or newer. Setup installs it if it's missing.
+- Windows 11, or a Mac running macOS 13 or newer. Windows 10 and Macs should work but are untested; Mac users, see [Install on a Mac](#install-on-a-mac-untested).
+- Python 3.11 or newer. Setup installs it on Windows, and on a Mac walks you through python.org's installer.
 - At least one paid plan, and preferably two or more:
   - ChatGPT: a plan that includes Codex.
   - Claude: a paid Claude plan.
@@ -173,6 +173,53 @@ These two examples were written from each provider's documentation (December 202
 10. Optional: if you want phone access, run **Set Up Phone Access.bat**.
 
 If you have only some of the advisors, pick them for each question in the console. The console skips any advisor that isn't set up and says so in the brief. A judge needs Claude or Gemini. Without either one, you'll get the answers but no verdict.
+
+## Install on a Mac (untested)
+
+The Mac version uses the same program with Mac launchers (`.command` files) in place of the `.bat` files. It has been checked on Linux but **not yet run on a real Mac**, so treat it as a preview. If you try it, please report what happened on the Issues page, good or bad.
+
+Finder may hide the end of file names, so `Setup.command` can appear as just **Setup**. The `.bat` files beside them are for Windows; ignore those.
+
+1. **Download.** On the repository page, choose **Code → Download ZIP**. Safari usually unzips it for you in Downloads; with another browser, double-click the zip. The folder will have a name like `the-team-advisory-council-main`.
+2. **Move it to your Home folder.** In Finder, choose **Go → Home** (Shift-Cmd-H) and drag the folder there. Desktop and Documents also work, but if iCloud syncs them, it can move files out from under THE TEAM while it runs.
+3. **Run Setup the first time from Terminal.** Don't double-click it yet: macOS blocks downloaded scripts until Setup clears the flag. (If you already double-clicked and macOS warned you, choose **Done**, not Move to Trash.)
+   1. Open **Terminal**: press Cmd-Space, type `Terminal`, press Return.
+   2. Type `bash` and a space. Don't press Return yet.
+   3. Drag **Setup.command** from the folder into the Terminal window, then press Return.
+
+   If macOS asks whether Terminal may access a folder, choose **Allow**. Setup asks questions you answer by typing **y** or **n** and pressing Return. If Python 3.11 or newer is missing, it opens python.org; install Python there, then come back to Terminal. It also asks before installing Python's web certificates, which Gemini needs. When it's done, the other `.command` files can be double-clicked.
+4. **Sign in.** Double-click **Sign In.command**. Answer y for each plan you have, and sign in with the **subscription**, not an API key. It can also save a Gemini key: paste it when asked. Nothing appears as you paste, which is normal. Never paste the key into a chat or an email.
+5. Optional: open `Knowledge/about_me.md` in TextEdit and add a little background. **Everything in that file is sent to every AI company you use, with every question.**
+6. **Start it.** Double-click **Team Console.command**. The console opens in Chrome or Edge as its own window if you have one, otherwise in your default browser. **Keep the Terminal window open** (you can minimize it). Closing it shuts the console down and stops any advisor still working.
+7. Optional: **Set Up Phone Access.command** sets up phone access through Tailscale. On a Mac it doesn't change sleep settings or add itself to start-up; it tells you where to do both in System Settings. Phone access stops while the Mac sleeps, including when a laptop's lid is closed.
+
+### Where a Mac keeps your keys
+
+API keys go in `.theteam_keys` in your Home folder. It's a plain text file that only your Mac account can open. THE TEAM reads it itself and never passes it to the AI tools, installers or browser. Programs you run under your own account could still read it, and that includes Grok's tools if you turn Grok on.
+
+- **Change or add a key:** run **Sign In.command** (Gemini) or **Save a Key.command** (any key name, such as one for an advisor you added). Don't edit the file by hand unless you have to.
+- **See the file:** files starting with a dot are hidden. In Finder, press Cmd-Shift-Period in your Home folder to show them.
+
+### Editing settings on a Mac
+
+To edit `team_config.json`, open it in TextEdit and first turn off **Edit → Substitutions → Smart Quotes**. Curly quotes break the file. If the file shows formatting choices, choose **Format → Make Plain Text**.
+
+### Updating on a Mac
+
+**Don't drag the new folder onto the old one and choose Replace.** Finder's Replace deletes the old folder, including your settings, projects and briefs. Instead:
+
+1. Close the console's Terminal window.
+2. Unzip the new version somewhere else, such as Downloads.
+3. Open the new folder, select everything inside it (Cmd-A), and drag it into your THE TEAM folder. When Finder asks, choose **Replace** for those files. That replaces the program files only; your own files aren't in the download, so they stay. These are `Knowledge`, `Projects`, `Ledger`, `Workspace`, `team_config.json` and the phone files.
+4. Run Setup from Terminal again (step 3 above), because the new files carry the download flag again.
+
+Your keys live outside the folder, so updates never touch them.
+
+### Removing from a Mac
+
+Delete the folder. Then delete the key file: in Terminal, type `rm ~/.theteam_keys` and press Return. Then follow the Windows steps under [Updating, backing up and removing](#updating-backing-up-and-removing) to sign out of each tool, revoke keys and turn off Tailscale Serve.
+
+On a Mac, the rest of this README applies with these swaps: `.command` for `.bat`, and TextEdit (with Smart Quotes off) for Notepad.
 
 ## Costs
 
@@ -215,15 +262,17 @@ These are estimates, based on the prices written in the settings file. Your bill
 | `Set Up Phone Access.bat` | Optional phone access over Tailscale |
 | `Spending.bat` | Shows this month's spending |
 | `Run the Team.bat` | Command-line version, for advanced use |
+| `*.command`, `macos/env.sh` | The same launchers for a Mac, plus `Save a Key.command` for saving API keys |
 | `team.py`, `console.py`, `console.html`, `extract.py` | The program |
 | `team_config.example.json` | Factory settings. Copied to `team_config.json`, your own settings, on first run |
 | `static/about.html` | The built-in guide |
+| `tests/`, `.github/workflows/mac-test.yml` | Automated Mac checks that GitHub runs on its own Mac machines after each upload, using fake keys only |
 
 ## Known limits of this beta
 
 - The command-line tools change often, and an update can break an advisor until THE TEAM is adjusted. Run **Check Team.bat** after any tool updates.
 - The model names in the settings file were current in December 2026 and will age. Gemini and the Researcher will fail if Google retires their model.
-- It has been tested on Windows 11 only. Windows 10 should work but is untested.
+- It has been tested on Windows 11 only. Windows 10 and Macs should work but are untested.
 - Grok is off by default, and when you turn it on, THE TEAM doesn't restrict its tools. It also gets its prompt on the command line; prompts over about 30,000 characters skip Grok.
 
 ## Reporting a problem

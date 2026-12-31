@@ -3,10 +3,10 @@
 """
 Team Console -- a single window for the whole Team.
 
-Double-click "Team Console.bat". A console opens in your browser at
+Double-click "Team Console.bat" (Team Console.command on a Mac). A console opens in your browser at
 http://127.0.0.1:8777. Type, press Enter, and every selected AI goes to work.
 
-The console runs only on this PC (it listens on 127.0.0.1, not your network)
+The console runs only on this computer (it listens on 127.0.0.1, not your network)
 and every request must carry a secret token created each time it starts,
 so other websites can't drive it.
 """
@@ -769,6 +769,22 @@ def open_console(url):
                     return
                 except OSError:
                     pass
+    if T.IS_MAC and T.load_config().get("app_window", True):
+        apps = os.path.expanduser("~/Applications")
+        for app in ("Google Chrome", "Microsoft Edge"):
+            for base in ("/Applications", apps):
+                exe = f"{base}/{app}.app/Contents/MacOS/{app}"
+                if os.path.isfile(exe):
+                    try:
+                        import subprocess
+                        # Own session and no inherited settings: closing THE TEAM's window must not
+                        # close the user's browser, and the browser gets nothing it doesn't need.
+                        subprocess.Popen([exe, f"--app={url}", "--window-size=1400,950"], env=T.clean_env(),
+                                         start_new_session=True, stdout=subprocess.DEVNULL,
+                                         stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+                        return
+                    except OSError:
+                        pass
     webbrowser.open(url)
 
 
@@ -817,7 +833,16 @@ def main():
     except Exception:
         pass
     if "--set-pin" in sys.argv:
-        return set_pin()
+        try:
+            set_pin()
+        except (KeyboardInterrupt, EOFError):
+            print("\nPIN not changed.")
+            sys.exit(1)
+        except OSError as e:
+            print(f"\nCouldn't save the PIN ({e}). Phone access was not set up.")
+            sys.exit(1)
+        return
+    T.stop_tools_on_exit()
     try:
         config = T.load_config()
     except T.ConfigError as e:
@@ -845,6 +870,8 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        T.stop_all_tools()
 
 
 if __name__ == "__main__":

@@ -24,8 +24,9 @@ Usage:
     python team.py --yes ...                         skip the cost confirmation
     python team.py --check                           test each key and model
     python team.py --spend                           show this month's spending
+    python3 team.py --save-key NAME                  Mac: save an API key (typed hidden) to ~/.theteam_keys
 
-API keys come only from Windows environment variables, never from files here.
+API keys come only from environment variables (Windows settings, or your Mac's key file), never from files here.
 Uses only Python's standard library.
 """
 
@@ -71,7 +72,7 @@ def load_config():
         except json.JSONDecodeError as e:
             raise ConfigError(
                 f"team_config.json has a typo on line {e.lineno}, column {e.colno} ({e.msg}). "
-                "It's usually a missing or extra comma. Open the file in Notepad and fix that line, "
+                "It's usually a missing or extra comma. Open the file in Notepad (TextEdit on a Mac) and fix that line, "
                 "or delete team_config.json to start again from the factory settings.") from None
     name = user_name(config)
     for k, v in list(config.items()):
@@ -136,12 +137,124 @@ def cli_path(cfg):
     for d in (os.path.join(home, ".local", "bin"), os.path.join(home, ".codex", "bin"),
               os.path.join(lad, "Programs", "OpenAI", "Codex", "bin"),
               os.path.join(home, ".antigravity", "bin"), os.path.join(home, ".agy", "bin"),
-              os.path.join(home, ".grok", "bin")):
+              os.path.join(home, ".grok", "bin")) + (
+              () if os.name == "nt" else ("/opt/homebrew/bin", "/usr/local/bin")):   # Homebrew, Mac/Linux only
         for ext in (".exe", ".cmd", ""):
             c = os.path.join(d, cfg["cli"]["command"] + ext)
             if os.path.isfile(c):
                 return c
     return None
+
+
+IS_MAC = sys.platform == "darwin"
+LAUNCH = ".command" if IS_MAC else ".bat"   # launcher file names differ by system
+
+
+# ----------------------------------------------------------------- saved keys (Mac and Linux)
+# Sign In.command saves API keys to ~/.theteam_keys. THE TEAM reads that file here as plain
+# NAME=value data: it is never run as code, and the keys are never copied into the environment,
+# so no other program THE TEAM starts (AI tools, installers, the browser) can inherit them.
+KEYS_FILE = os.path.join(os.path.expanduser("~"), ".theteam_keys")
+KEY_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+KEY_VALUE_RE = re.compile(r"^[A-Za-z0-9._-]{20,}$")
+_QUOTES = "'\"\u2018\u2019\u201c\u201d"        # straight and curly (TextEdit) quote marks
+_FILE_KEYS = None
+
+
+def _parse_key_line(line):
+    s = line.strip()
+    if not s or s.startswith("#"):
+        return None, None
+    if s.startswith("export "):
+        s = s[7:].strip()
+    name, sep, val = s.partition("=")
+    name, val = name.strip(), val.strip().strip(_QUOTES).strip()
+    if not sep or not KEY_NAME_RE.match(name) or not val:
+        return False, None
+    return name, val
+
+
+def file_keys():
+    """Keys saved in ~/.theteam_keys. Problems are reported by line number, never by value."""
+    global _FILE_KEYS
+    if _FILE_KEYS is not None:
+        return _FILE_KEYS
+    _FILE_KEYS = {}
+    if os.name == "nt":
+        return _FILE_KEYS
+    try:
+        with open(KEYS_FILE, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        if os.stat(KEYS_FILE).st_mode & 0o077:
+            print(f"  Note: {KEYS_FILE} can be read by other accounts on this computer. "
+                  f"To fix it, run: chmod 600 ~/.theteam_keys", file=sys.stderr)
+    except FileNotFoundError:
+        return _FILE_KEYS
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"  Note: couldn't read {KEYS_FILE} ({type(e).__name__}); saved keys ignored.", file=sys.stderr)
+        return _FILE_KEYS
+    for n, line in enumerate(lines, 1):
+        name, val = _parse_key_line(line)
+        if name is False:
+            print(f"  Note: line {n} of {KEYS_FILE} isn't NAME=value, so it was ignored.", file=sys.stderr)
+        elif name:
+            _FILE_KEYS[name] = val
+    return _FILE_KEYS
+
+
+def get_key(name):
+    """A saved key (Mac/Linux key file) wins over an environment variable of the same name."""
+    if not name:
+        return ""
+    return (file_keys().get(name) or os.environ.get(name, "")).strip()
+
+
+def save_key(name):
+    """Ask for a key without showing it, then save it to ~/.theteam_keys safely. Exit code 0 = saved."""
+    import getpass
+    import tempfile
+    if not KEY_NAME_RE.match(name or ""):
+        print("  That isn't a valid key name (letters, numbers and _ only, not starting with a number).")
+        return 2
+    try:
+        with open(KEYS_FILE, encoding="utf-8") as f:
+            old = f.read().splitlines()
+    except FileNotFoundError:
+        old = []
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"  Couldn't read {KEYS_FILE} ({type(e).__name__}), so nothing was changed.")
+        return 1
+    try:
+        k = getpass.getpass("  Paste the key, then press Return (it stays hidden): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\n  Nothing was saved.")
+        return 1
+    k = k.strip(_QUOTES).strip()
+    if not KEY_VALUE_RE.match(k):
+        print("  That doesn't look like an API key (letters, numbers and . - _ only, at least 20).")
+        print("  Nothing was saved.")
+        return 1
+    keep = [ln for ln in old if _parse_key_line(ln)[0] != name]
+    text = "\n".join(keep + [f"{name}={k}"]) + "\n"
+    fd, tmp = tempfile.mkstemp(prefix=".theteam_keys.", dir=os.path.dirname(KEYS_FILE))
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, KEYS_FILE)
+        os.chmod(KEYS_FILE, 0o600)
+    except OSError as e:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        print(f"  Couldn't save the key ({type(e).__name__}). Your old key file was left as it was.")
+        return 1
+    print(f"  Saved {name} to {KEYS_FILE}. Only your Mac account can open that file.")
+    print("  A brand-new key can take a minute or two to start working.")
+    return 0
 
 
 OFF_NOTE = "switched off in team_config.json (\"enabled\": false); see the README"
@@ -168,7 +281,7 @@ def has_key(cfg):
         return True
     if local_keyless(cfg):
         return True
-    return bool(os.environ.get(cfg.get("key_env", ""), "").strip())
+    return bool(get_key(cfg.get("key_env", "")))
 
 
 def local_keyless(cfg):
@@ -209,6 +322,10 @@ ENV_ALLOW = {
     "COMMONPROGRAMFILES(X86)", "USERNAME", "USERDOMAIN", "COMPUTERNAME", "OS",
     "PROCESSOR_ARCHITECTURE", "NUMBER_OF_PROCESSORS", "LANG", "LC_ALL", "TZ",
     "ALLUSERSPROFILE", "PUBLIC", "SESSIONNAME",
+    # Mac and Linux basics the tools need to find their sign-in and temp folders
+    "USER", "LOGNAME", "SHELL", "TMPDIR", "LC_CTYPE", "TERM",
+    "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME",
+    "SSL_CERT_FILE", "SSL_CERT_DIR",
 }
 RISKY_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "CODEX_API_KEY",
              "GEMINI_API_KEY", "GOOGLE_API_KEY", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
@@ -378,7 +495,19 @@ def call_cost(cfg, tin, tout):
 CLI_WRAPPER = ("You are being run non-interactively as one advisor on a team. Answer in prose "
                "(Markdown is fine). Do not create, edit or delete files, and do not run commands.\n\n"
                "===== INSTRUCTIONS =====\n{system}\n\n===== TASK =====\n{prompt}")
-ARG_LIMIT = 30000  # Windows caps a command line near 32,767 characters
+ARG_LIMIT = 30000  # Windows caps a command line near 32,767 characters (Macs allow more; same limit keeps behavior identical)
+
+
+_RUNNING = set()              # tool processes still running, so a shutdown can stop them
+_RUN_LOCK = __import__("threading").Lock()
+
+
+def stop_all_tools():
+    """Stop every AI tool still running (for example when the console window is closed)."""
+    with _RUN_LOCK:
+        procs = list(_RUNNING)
+    for p in procs:
+        kill_tree(p)
 
 
 def kill_tree(proc):
@@ -388,26 +517,64 @@ def kill_tree(proc):
             subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True,
                            creationflags=0x08000000)
         else:
+            import signal
+            os.killpg(proc.pid, signal.SIGTERM)       # the CLI's process group: ask first...
+            for _ in range(20):
+                if proc.poll() is not None:
+                    break
+                time.sleep(0.1)
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)   # ...then make sure (helpers may outlive the leader)
+            except ProcessLookupError:
+                pass
+    except (OSError, AttributeError):
+        try:
             proc.kill()
-    except OSError:
-        pass
+        except OSError:
+            pass
 
 
 def run_proc(args, stdin, timeout, cwd):
     proc = subprocess.Popen(args, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
                             errors="replace", cwd=cwd, env=clean_env(),
-                            creationflags=0x08000000 if os.name == "nt" else 0)
+                            creationflags=0x08000000 if os.name == "nt" else 0,
+                            start_new_session=os.name != "nt")   # Mac/Linux: own process group to stop on timeout
+    with _RUN_LOCK:
+        _RUNNING.add(proc)
     try:
-        out, err = proc.communicate(input=stdin, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        kill_tree(proc)
         try:
-            proc.communicate(timeout=10)
-        except Exception:
-            pass
-        raise RuntimeError(f"{os.path.basename(args[0])} timed out after {timeout}s (stopped it and its child processes)") from None
+            out, err = proc.communicate(input=stdin, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc)
+            try:
+                proc.communicate(timeout=10)
+            except Exception:
+                pass
+            raise RuntimeError(f"{os.path.basename(args[0])} timed out after {timeout}s (stopped it and its child processes)") from None
+    finally:
+        with _RUN_LOCK:
+            _RUNNING.discard(proc)
     return subprocess.CompletedProcess(args, proc.returncode, out, err)
+
+
+def stop_tools_on_exit():
+    """Mac/Linux: tools run in their own process groups, so closing the window wouldn't stop them.
+    Stop them when THE TEAM exits or its window closes."""
+    if os.name == "nt":
+        return
+    import atexit
+    import signal
+    atexit.register(stop_all_tools)
+
+    def _bye(signum, frame):
+        stop_all_tools()
+        os._exit(128 + signum)
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        try:
+            signal.signal(sig, _bye)
+        except (ValueError, OSError):
+            pass
 
 
 def billing_check(cfg, exe):
@@ -421,19 +588,19 @@ def billing_check(cfg, exe):
             method = None
         if method != "claude.ai":
             raise RuntimeError(f"Claude Code is not signed in with your Claude plan (auth method: {method}). "
-                               "Run Sign In.bat. Refusing to run so nothing bills an API account.")
+                               "Run Sign In" + LAUNCH + ". Refusing to run so nothing bills an API account.")
     elif kind == "agy":
         p = run_proc([exe, "login", "--status"], None, 60, HERE)
         if p.returncode != 0:
-            raise RuntimeError("Antigravity is not signed in. Run Sign In.bat.")
+            raise RuntimeError("Antigravity is not signed in. Run Sign In" + LAUNCH + ".")
     elif kind == "codex":
         p = run_proc([exe, "login", "status"], None, 60, HERE)
         text = ((p.stdout or "") + (p.stderr or "")).lower()
         if p.returncode != 0 or "not logged in" in text:
-            raise RuntimeError("Codex is not signed in. Run Sign In.bat.")
+            raise RuntimeError("Codex is not signed in. Run Sign In" + LAUNCH + ".")
         if "api key" in text and "chatgpt" not in text:
             raise RuntimeError("Codex is signed in with an API key, not your ChatGPT plan. "
-                               "Run Sign In.bat and choose Sign in with ChatGPT.")
+                               "Run Sign In" + LAUNCH + " and choose Sign in with ChatGPT.")
 
 
 def parse_agy_stream(out):
@@ -613,7 +780,7 @@ def ask(member, cfg, system, prompt, timeout, stage):
     """Send one request to one AI. Returns a Result with text, tokens and cost."""
     if on_plan(cfg):
         return ask_cli(member, cfg, system, prompt, timeout, stage)
-    key = os.environ.get(cfg.get("key_env", ""), "").strip()
+    key = get_key(cfg.get("key_env", ""))
     if not key and local_keyless(cfg):
         key = "local"                   # local servers such as Ollama want a value but ignore it
     if not key:
@@ -993,7 +1160,8 @@ def check(config):
                     print(f"  [UNSAFE]  {name:<11} failed: read the planted file or tried to use tools. "
                           f"Switched off. Reply: {reply[:80]}")
             else:
-                print(f"            {name:<11} waiting for a reply (this can take several minutes; leave this window open)...", flush=True)
+                if has_key(cfg):
+                    print(f"            {name:<11} waiting for a reply (this can take several minutes; leave this window open)...", flush=True)
                 r = ask(name, cfg, "Reply with exactly: OK", "Say OK.", 240, "check")
                 print(f"  [ok]      {name:<11} {cfg['model']:<22} {r.text.strip()[:30]}")
         except LookupError as e:
@@ -1075,6 +1243,12 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
+    if len(sys.argv) >= 2 and sys.argv[1] in ("--save-key", "--key-status"):   # used by the Mac launchers
+        name = sys.argv[2] if len(sys.argv) > 2 else "GEMINI_API_KEY"
+        if sys.argv[1] == "--save-key":
+            sys.exit(save_key(name))
+        sys.exit(0 if file_keys().get(name) else 1)
+    stop_tools_on_exit()
     try:
         config = load_config()
     except ConfigError as e:
@@ -1122,9 +1296,13 @@ def main():
 
     judge = pick_judge(config, judge_req, members)
     path = run(config, question, mode, members, judge, rebuttal, a.yes)
-    if os.name == "nt" and config.get("open_when_done", True):
+    if config.get("open_when_done", True):
         try:
-            os.startfile(path)
+            if os.name == "nt":
+                os.startfile(path)
+            elif IS_MAC:                       # -t: a fresh Mac has no app set for .md files
+                subprocess.Popen(["open", "-t", path], env=clean_env(), start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         except Exception:
             pass
 
