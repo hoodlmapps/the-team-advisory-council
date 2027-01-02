@@ -155,7 +155,7 @@ These two examples were written from each provider's documentation (December 202
 
 ## Install
 
-1. On the repository page (github.com/hoodlmapps/the-team-advisory-council), choose **Code → Download ZIP**.
+1. Download **[TheTeam-Windows.zip](https://github.com/hoodlmapps/the-team-advisory-council/releases/download/v0.10.0/TheTeam-Windows.zip)**. It's also listed under **Assets** on the [releases page](https://github.com/hoodlmapps/the-team-advisory-council/releases).
 2. Right-click the downloaded file and choose **Extract All**. Windows may put the files one folder deeper than you expect, such as `TheTeam\TheTeam`. That's fine: use the folder that contains `Setup.bat`. Extract it to a folder in your user folder, such as `C:\Users\YourName\TheTeam`. Avoid Desktop and Documents, which OneDrive often syncs. Don't run anything from inside the zip.
 3. Windows may warn you about files from the internet. Continue only if you downloaded the zip from the official repository page.
 4. Double-click **Setup.bat**. It lists exactly what it will download, then asks about each advisor's tool. When it finishes, it shows a READY, SKIPPED or NOT FOUND line for each one.
@@ -178,9 +178,9 @@ If you have only some of the advisors, pick them for each question in the consol
 
 The Mac version uses the same program with Mac launchers (`.command` files) in place of the `.bat` files. It has been checked on Linux but **not yet run on a real Mac**, so treat it as a preview. If you try it, please report what happened on the Issues page, good or bad.
 
-Finder may hide the end of file names, so `Setup.command` can appear as just **Setup**. The `.bat` files beside them are for Windows; ignore those.
+Finder may hide the end of file names, so `Setup.command` can appear as just **Setup**.
 
-1. **Download.** On the repository page, choose **Code → Download ZIP**. Safari usually unzips it for you in Downloads; with another browser, double-click the zip. The folder will have a name like `the-team-advisory-council-main`.
+1. **Download.** Get **[TheTeam-Mac.zip](https://github.com/hoodlmapps/the-team-advisory-council/releases/download/v0.10.0/TheTeam-Mac.zip)**. It's also listed under **Assets** on the [releases page](https://github.com/hoodlmapps/the-team-advisory-council/releases). Safari usually unzips it for you in Downloads; with another browser, double-click the zip. The folder is named `TheTeam`.
 2. **Move it to your Home folder.** In Finder, choose **Go → Home** (Shift-Cmd-H) and drag the folder there. Desktop and Documents also work, but if iCloud syncs them, it can move files out from under THE TEAM while it runs.
 3. **Run Setup the first time from Terminal.** Don't double-click it yet: macOS blocks downloaded scripts until Setup clears the flag. (If you already double-clicked and macOS warned you, choose **Done**, not Move to Trash.)
    1. Open **Terminal**: press Cmd-Space, type `Terminal`, press Return.
@@ -240,7 +240,7 @@ These are estimates, based on the prices written in the settings file. Your bill
 
 - **Update:**
   1. Close the console window.
-  2. Extract the new zip somewhere temporary. GitHub puts everything inside one folder, such as `the-team-advisory-council-main`.
+  2. Extract the new zip somewhere temporary. Everything is inside one folder named `TheTeam`.
   3. Open that inner folder, select everything in it, and copy it into your THE TEAM folder (the one with `Setup.bat`). Choose **Replace the files in the destination**.
 
   Your own files aren't in the zip, so they're kept: `Knowledge`, `Projects`, `Ledger`, `Workspace`, `team_config.json` and the phone files. New settings arrive in `team_config.example.json` and aren't merged into your own settings automatically.
